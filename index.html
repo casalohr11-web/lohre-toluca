@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Control de Obra — Grupo Lohre · Toluca</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --verde-oscuro:#013644;
+  --verde-brand:#08729A;
+  --verde-acento:#1FA3CF;
+  --verde-suave:#E7F2F7;
+  --concreto:#F0EEE9;
+  --concreto-linea:#DAD6CC;
+  --concreto-oscuro:#8D8478;
+  --tinta:#1C2128;
+  --tinta-suave:#565B63;
+  --naranja-obra:#E0632A;
+  --naranja-suave:#FBE7DB;
+  --blanco:#FFFFFF;
+  --rojo-alerta:#B3261E;
+  --rojo-suave:#FCEBEA;
+  --radio:10px;
+  --sombra:0 2px 10px rgba(1,54,68,0.08);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--concreto);
+  color:var(--tinta);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:40px;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.disp{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.03em;}
+button{font-family:inherit;}
+
+/* ---------- Header ---------- */
+header.app-header{
+  background:linear-gradient(135deg,var(--verde-oscuro),var(--verde-brand));
+  color:var(--blanco);
+  padding:16px 18px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  box-shadow:var(--sombra);
+  position:sticky; top:0; z-index:50;
+}
+.logo-box{
+  width:56px;height:56px;border-radius:12px;background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;
+  border:1px solid rgba(255,255,255,0.6);
+  box-shadow:0 2px 8px rgba(0,0,0,0.25);
+  padding:6px;
+}
+.logo-box img{width:100%;height:100%;object-fit:contain;}
+.logo-box svg{width:30px;height:30px;color:var(--verde-brand);}
+.header-text{flex:1;min-width:0;}
+.header-text .obra-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.82;letter-spacing:.04em;}
+.header-text h1{font-family:'Oswald',sans-serif;font-size:17px;margin:2px 0 0;text-transform:uppercase;letter-spacing:.02em;line-height:1.2;}
+.header-text .obra-sub{font-size:11.5px;opacity:.9;margin-top:2px;}
+.btn-settings{
+  background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.3);border-radius:9px;
+  width:40px;height:40px;flex-shrink:0;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;
+}
+.btn-settings:hover{background:rgba(255,255,255,0.24);}
+.btn-settings svg{width:20px;height:20px;}
+
+/* ---------- Nav tabs ---------- */
+nav.tabs{
+  display:flex;
+  background:var(--blanco);
+  border-bottom:2px solid var(--concreto-linea);
+  position:sticky; top:84px; z-index:40;
+}
+nav.tabs button{
+  flex:1;
+  background:none;border:none;
+  font-family:'Oswald',sans-serif;
+  font-size:13.5px;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--tinta-suave);
+  padding:13px 6px 11px;
+  cursor:pointer;
+  border-bottom:3px solid transparent;
+  transition:.15s;
+}
+nav.tabs button.active{color:var(--verde-brand);border-bottom-color:var(--verde-acento);font-weight:600;}
+nav.tabs button:hover{background:var(--verde-suave);}
+
+main{max-width:760px;margin:0 auto;padding:16px 14px 0;}
+.view{display:none;animation:fade .2s ease;}
+.view.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+.card{
+  background:var(--blanco);
+  border:1px solid var(--concreto-linea);
+  border-radius:var(--radio);
+  box-shadow:var(--sombra);
+  padding:16px;
+  margin-bottom:14px;
+}
+.card h2{font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 12px;color:var(--verde-oscuro);border-bottom:2px solid var(--verde-suave);padding-bottom:8px;}
+.card h2 .card-sub{display:block;font-family:'Inter',sans-serif;text-transform:none;letter-spacing:0;font-weight:400;font-size:11.5px;color:var(--tinta-suave);margin-top:3px;}
+
+label{display:block;font-size:12px;font-weight:600;color:var(--tinta-suave);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.03em;}
+label:first-of-type{margin-top:0;}
+select,input[type=text],input[type=date],input[type=number],input[type=password],textarea{
+  width:100%;padding:11px 12px;border:1.5px solid var(--concreto-linea);border-radius:8px;
+  font-family:'Inter',sans-serif;font-size:14.5px;background:var(--blanco);color:var(--tinta);
+}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--verde-acento);outline-offset:1px;border-color:var(--verde-acento);}
+textarea{resize:vertical;min-height:60px;}
+
+.avance-row{display:flex;align-items:center;gap:12px;}
+input[type=range]{flex:1;accent-color:var(--verde-brand);}
+.avance-num{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:20px;color:var(--verde-brand);min-width:56px;text-align:right;}
+.floor-hint{font-size:11px;color:var(--naranja-obra);margin-top:5px;font-family:'IBM Plex Mono',monospace;}
+
+.btn{
+  font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:13.5px;
+  border:none;border-radius:8px;padding:13px 18px;cursor:pointer;font-weight:600;transition:.15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-primary{background:var(--verde-brand);color:#fff;width:100%;margin-top:16px;}
+.btn-primary:hover{background:var(--verde-oscuro);}
+.btn-primary:disabled{background:var(--concreto-oscuro);cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--verde-brand);border:1.5px solid var(--verde-brand);width:100%;margin-top:14px;}
+.btn-ghost:hover{background:var(--verde-suave);}
+.btn-danger{background:transparent;color:var(--rojo-alerta);border:1.5px solid var(--rojo-alerta);}
+.btn-danger:hover{background:var(--rojo-suave);}
+.btn-sm{padding:7px 11px;font-size:11.5px;width:auto;margin-top:0;}
+.btn-icon{background:none;border:none;cursor:pointer;color:var(--concreto-oscuro);padding:5px;border-radius:6px;flex-shrink:0;}
+.btn-icon:hover{color:var(--rojo-alerta);background:var(--rojo-suave);}
+.btn-icon.edit:hover{color:var(--verde-brand);background:var(--verde-suave);}
+.btn-icon svg{width:16px;height:16px;display:block;}
+
+.msg{font-size:13px;padding:10px 12px;border-radius:8px;margin-top:10px;display:none;}
+.msg.ok{background:var(--verde-suave);color:var(--verde-oscuro);display:block;}
+.msg.err{background:var(--rojo-suave);color:var(--rojo-alerta);display:block;}
+
+.empty{text-align:center;padding:36px 16px;color:var(--concreto-oscuro);}
+.empty svg{width:40px;height:40px;margin-bottom:10px;opacity:.5;}
+.empty p{font-size:13.5px;max-width:280px;margin:6px auto 0;}
+.loading{text-align:center;padding:26px;color:var(--concreto-oscuro);font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
+
+/* ---------- Candado de sección (permisos) ---------- */
+.locked-card{background:var(--blanco);border:1.5px dashed var(--concreto-linea);border-radius:var(--radio);padding:34px 20px;text-align:center;}
+.locked-card svg{width:36px;height:36px;color:var(--concreto-oscuro);margin-bottom:10px;}
+.locked-card h3{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:14px;color:var(--tinta-suave);margin:0 0 6px;}
+.locked-card p{font-size:12.5px;color:var(--concreto-oscuro);max-width:280px;margin:0 auto 16px;}
+
+/* ---------- Bloques (constructor de reporte) ---------- */
+.bloque{border:1.5px solid var(--concreto-linea);border-radius:9px;padding:13px 14px 14px;margin-bottom:12px;background:var(--concreto);}
+.bloque-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.bloque-num{font-family:'Oswald',sans-serif;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--verde-brand);font-weight:600;}
+.fotos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:8px;}
+.fotoThumb{position:relative;border-radius:7px;overflow:hidden;border:1px solid var(--concreto-linea);aspect-ratio:1/1;background:var(--blanco);}
+.fotoThumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.fotoThumb .rm{position:absolute;top:3px;right:3px;background:rgba(1,54,68,0.72);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:1;cursor:pointer;}
+.fotoAddTile{
+  aspect-ratio:1/1;border:2px dashed var(--concreto-oscuro);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  font-size:10.5px;color:var(--tinta-suave);position:relative;background:var(--blanco);line-height:1.3;padding:4px;
+}
+.fotoAddTile:hover{border-color:var(--verde-acento);background:var(--verde-suave);}
+.fotoAddTile input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+
+/* ---------- Historial ---------- */
+.rep-card{border:1px solid var(--concreto-linea);border-radius:9px;margin-bottom:10px;overflow:hidden;background:var(--blanco);}
+.rep-card-head{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;}
+.rep-card-head:hover{background:var(--verde-suave);}
+.rep-card-fecha{font-size:14px;color:var(--verde-oscuro);}
+.rep-card-meta{font-size:11px;color:var(--tinta-suave);flex:1;}
+.rep-chevron{color:var(--concreto-oscuro);transition:.2s;font-size:13px;}
+.rep-card.open .rep-chevron{transform:rotate(180deg);}
+.rep-card-body{border-top:1px solid var(--concreto-linea);padding:12px 14px;background:var(--concreto);}
+.rep-item-detail{background:var(--blanco);border:1px solid var(--concreto-linea);border-radius:8px;padding:11px 12px;margin-bottom:9px;}
+.rep-item-detail:last-child{margin-bottom:0;}
+.rep-item-top{display:flex;align-items:center;gap:8px;}
+.rep-item-top .nombre{font-weight:600;font-size:13.5px;flex:1;}
+.rep-item-detail .desc{font-size:12.5px;margin-top:6px;color:var(--tinta-suave);line-height:1.4;}
+.rep-item-detail .dinero-linea{font-size:11.5px;font-family:'IBM Plex Mono',monospace;color:var(--verde-brand);margin-top:5px;}
+.thumbs-row{display:flex;gap:7px;overflow-x:auto;margin-top:8px;padding-bottom:2px;}
+.thumbs-row img{width:64px;height:64px;object-fit:cover;border-radius:6px;flex-shrink:0;border:1px solid var(--concreto-linea);}
+
+.badge{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;
+  white-space:nowrap;flex-shrink:0;
+}
+.badge.terminado{background:var(--verde-suave);color:var(--verde-oscuro);}
+.badge.proceso{background:var(--naranja-suave);color:var(--naranja-obra);}
+.badge.pendiente{background:var(--concreto);color:var(--concreto-oscuro);}
+
+/* ---------- Resumen ---------- */
+.contador-row{display:flex;align-items:center;gap:16px;}
+.contador-num{
+  font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:30px;color:var(--verde-brand);
+  min-width:78px;text-align:center;
+}
+.contador-num.alerta{color:var(--rojo-alerta);}
+.contador-text .disp{font-size:12.5px;color:var(--tinta-suave);}
+.contador-text .fechas{font-size:11.5px;color:var(--concreto-oscuro);font-family:'IBM Plex Mono',monospace;margin-top:3px;}
+.estado-badge{display:inline-block;margin-top:12px;padding:7px 13px;border-radius:20px;font-size:12.5px;font-weight:600;font-family:'IBM Plex Mono',monospace;}
+.estado-badge.adelantado{background:var(--verde-suave);color:var(--verde-oscuro);}
+.estado-badge.tiempo{background:var(--concreto);color:var(--tinta-suave);}
+.estado-badge.atrasado{background:var(--rojo-suave);color:var(--rojo-alerta);}
+
+.resumen-total{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.stamp{
+  width:64px;height:64px;border-radius:50%;border:3px solid var(--verde-brand);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;color:var(--verde-brand);
+  transform:rotate(-6deg);
+}
+.resumen-total-text .disp{font-size:12.5px;color:var(--tinta-suave);letter-spacing:.02em;}
+.resumen-total-text .sub{font-size:11.5px;color:var(--concreto-oscuro);margin-top:2px;}
+
+.dinero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.dinero-num{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:24px;color:var(--verde-brand);}
+.dinero-label{font-size:11.5px;color:var(--tinta-suave);margin-top:2px;}
+.dinero-pct{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:22px;color:var(--verde-oscuro);}
+
+.concepto-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--concreto-linea);}
+.concepto-row:last-child{border-bottom:none;}
+.check-icon{flex-shrink:0;width:22px;height:22px;}
+.check-icon.done{color:var(--verde-brand);}
+.check-icon.pending{color:var(--concreto-linea);}
+.concepto-info{flex:1;min-width:0;}
+.concepto-info .nombre{font-weight:600;font-size:13.5px;}
+.concepto-info .meta{font-size:11px;color:var(--tinta-suave);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+.barra{height:7px;background:var(--concreto);border-radius:5px;overflow:hidden;margin-top:6px;}
+.barra-fill{height:100%;background:var(--verde-acento);border-radius:5px;transition:width .3s;}
+
+.capitulo-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--concreto-linea);cursor:pointer;}
+.capitulo-row:hover{background:var(--verde-suave);}
+.capitulo-row .nombre{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:13px;font-weight:600;color:var(--verde-oscuro);}
+.capitulo-chevron{flex-shrink:0;width:14px;text-align:center;color:var(--concreto-oscuro);font-size:13px;transition:transform .2s;}
+.capitulo-row.open .capitulo-chevron{transform:rotate(180deg);}
+.concepto-sublist{padding:2px 0 6px 33px;border-bottom:1px solid var(--concreto-linea);}
+.concepto-row.nested{padding:8px 0;}
+.concepto-row.nested:last-child{border-bottom:none;}
+.concepto-row.nested .nombre{font-size:12.5px;font-weight:500;}
+.concepto-row.nested .check-icon{width:18px;height:18px;}
+
+svg.chart-svg{width:100%;height:auto;display:block;}
+.chart-legend{display:flex;gap:16px;margin-top:8px;font-size:11.5px;color:var(--tinta-suave);}
+.chart-legend span{display:inline-flex;align-items:center;gap:5px;}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+/* ---------- Modal de configuración ---------- */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(1,54,68,0.55);z-index:100;display:none;
+  align-items:flex-start;justify-content:center;padding:0;overflow-y:auto;
+}
+.modal-overlay.open{display:flex;}
+.modal-panel{
+  background:var(--blanco);width:100%;max-width:520px;min-height:100%;
+  padding:0 0 30px;box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;padding:16px 18px;
+  background:linear-gradient(135deg,var(--verde-oscuro),var(--verde-brand));color:#fff;
+  position:sticky;top:0;
+}
+.modal-head h2{margin:0;font-family:'Oswald',sans-serif;font-size:15.5px;text-transform:uppercase;letter-spacing:.02em;border:none;padding:0;color:#fff;}
+.modal-close{background:rgba(255,255,255,0.15);border:none;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;}
+.modal-body{padding:16px 18px 0;}
+.hint-box{background:var(--verde-suave);border-left:3px solid var(--verde-acento);padding:10px 12px;border-radius:6px;font-size:12.5px;color:var(--verde-oscuro);margin-bottom:14px;line-height:1.5;}
+.logo-upload-row{display:flex;align-items:center;gap:14px;}
+.logo-current{width:56px;height:56px;border-radius:8px;border:1.5px solid var(--concreto-linea);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#FFFFFF;flex-shrink:0;padding:5px;}
+.logo-current img{width:100%;height:100%;object-fit:contain;}
+.date-row{display:flex;gap:10px;}
+.date-row>div{flex:1;}
+
+.config-capitulo-divider{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:11.5px;letter-spacing:.03em;color:var(--verde-brand);background:var(--verde-suave);padding:7px 10px;border-radius:6px;margin:14px 0 4px;}
+.config-capitulo-divider:first-child{margin-top:0;}
+.config-capitulo-divider .cap-money{margin-left:auto;}
+.concepto-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--concreto-linea);}
+.concepto-item:last-child{border-bottom:none;}
+.concepto-item-main{flex:1;min-width:0;}
+.concepto-item-main .nombre{font-size:13.5px;font-weight:600;display:block;}
+.concepto-item-main .importe{font-size:11.5px;color:var(--verde-brand);display:block;margin-top:1px;}
+.concepto-edit-row{display:flex;gap:8px;flex:1;}
+.concepto-edit-row input{padding:8px 9px;font-size:13px;}
+.concepto-edit-row input.imp{max-width:130px;}
+.add-concepto-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.add-concepto-row input[data-role=nombre]{flex:1;min-width:140px;}
+.add-concepto-row input[data-role=importe]{width:120px;}
+
+/* ---------- Modal de identificación (acceso por correo) ---------- */
+.pin-overlay{position:fixed;inset:0;background:rgba(1,54,68,0.6);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.pin-overlay.open{display:flex;}
+.pin-panel{background:var(--blanco);border-radius:12px;padding:24px 22px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,0.25);max-height:88vh;overflow-y:auto;}
+.pin-panel svg{width:32px;height:32px;color:var(--verde-brand);display:block;margin:0 auto 12px;}
+.pin-panel h3{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;text-align:center;margin:0 0 6px;color:var(--verde-oscuro);}
+.pin-panel p{font-size:12.5px;color:var(--tinta-suave);text-align:center;margin:0 0 14px;line-height:1.5;}
+.pin-panel label{text-align:left;}
+.pin-panel input{text-align:left;letter-spacing:normal;font-family:'Inter',sans-serif;font-size:14.5px;}
+.pin-actions{display:flex;gap:8px;margin-top:14px;}
+.pin-actions .btn{flex:1;margin-top:0;}
+.pin-error{color:var(--rojo-alerta);font-size:12px;text-align:center;margin-top:8px;display:none;}
+.mi-cuenta-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--verde-suave);border-radius:8px;padding:10px 12px;margin-bottom:6px;flex-wrap:wrap;}
+.mi-cuenta-box .quien{font-size:12.5px;color:var(--verde-oscuro);}
+.mi-cuenta-box .quien strong{display:block;font-size:13.5px;}
+.usuario-item, .solicitud-item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--concreto-linea);flex-wrap:wrap;}
+.usuario-item:last-child, .solicitud-item:last-child{border-bottom:none;}
+.usuario-item .quien, .solicitud-item .quien{flex:1;min-width:140px;}
+.usuario-item .quien .correo, .solicitud-item .quien .correo{font-size:13px;font-weight:600;}
+.usuario-item .quien .rolnombre, .solicitud-item .quien .rolnombre{font-size:11px;color:var(--tinta-suave);font-family:'IBM Plex Mono',monospace;margin-top:1px;}
+.usuario-item select{width:auto;padding:6px 8px;font-size:12px;}
+.solicitud-item .sol-btns{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* ---------- Reporte imprimible ---------- */
+#reportContent{display:none;}
+.report-select-row{display:flex;gap:10px;flex-wrap:wrap;}
+.report-select-row>div{flex:1;min-width:130px;}
+
+@media print{
+  body *{visibility:hidden;}
+  header.app-header,nav.tabs,.modal-overlay,.pin-overlay{display:none !important;}
+  #reportContent,#reportContent *{visibility:visible;}
+  #reportContent{display:block !important;position:absolute;top:0;left:0;width:100%;padding:0;background:#fff;}
+  .no-print{display:none !important;}
+  .rep-page{padding:26px 30px;}
+  .rep-resumen-ejecutivo,.rep-chart-section,.rep-item-block{page-break-inside:avoid;}
+  .rep-concepto-title{page-break-after:avoid;}
+  .rep-capitulo-divider{page-break-after:avoid;}
+}
+.rep-header{display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--verde-brand);padding-bottom:14px;margin-bottom:16px;}
+.rep-logo{width:64px;height:64px;flex-shrink:0;}
+.rep-logo img{width:100%;height:100%;object-fit:contain;}
+.rep-header h1{font-family:'Oswald',sans-serif;font-size:19px;text-transform:uppercase;margin:0;color:var(--verde-oscuro);}
+.rep-header .rep-sub{font-size:12.5px;color:var(--tinta-suave);margin-top:2px;}
+.rep-meta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tinta-suave);margin-top:4px;}
+.rep-resumen-ejecutivo{display:flex;gap:14px;background:var(--verde-suave);border-radius:10px;padding:16px;margin-bottom:20px;flex-wrap:wrap;}
+.rep-stat{flex:1;min-width:150px;border-right:1px solid rgba(8,114,154,0.2);padding-right:14px;}
+.rep-stat:last-child{border-right:none;}
+.rep-stat-num{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:26px;color:var(--verde-oscuro);line-height:1;}
+.rep-stat-label{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:10.5px;letter-spacing:.03em;color:var(--verde-brand);margin-top:5px;}
+.rep-stat-sub{font-size:10.5px;color:var(--tinta-suave);margin-top:2px;font-family:'IBM Plex Mono',monospace;}
+.rep-chart-section{margin-bottom:20px;border:1px solid var(--concreto-linea);border-radius:10px;padding:14px 16px;}
+.rep-chart-title{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:12.5px;letter-spacing:.03em;color:var(--verde-oscuro);margin-bottom:10px;}
+.rep-capitulo-divider{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--verde-oscuro),var(--verde-brand));padding:9px 14px;border-radius:8px;margin:26px 0 14px;letter-spacing:.03em;}
+.rep-concepto-title{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:14px;color:var(--verde-brand);border-bottom:1.5px solid var(--verde-suave);padding-bottom:6px;margin:20px 0 10px;display:flex;justify-content:space-between;}
+.rep-item-block{margin-bottom:20px;}
+.rep-fotos-grid-pro{display:grid;gap:12px;}
+.rep-foto-card{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--concreto-linea);background:var(--concreto);}
+.rep-foto-card img{width:100%;height:230px;object-fit:cover;display:block;}
+.rep-foto-card.solo img{height:340px;}
+.rep-foto-badge{position:absolute;top:10px;right:10px;background:rgba(1,54,68,0.92);color:#fff;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:14px;padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.4);}
+.rep-item-caption{margin-top:9px;padding:10px 13px;background:var(--verde-suave);border-radius:8px;border-left:3px solid var(--verde-acento);}
+.rep-item-fecha{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--verde-oscuro);font-weight:600;text-transform:uppercase;letter-spacing:.02em;}
+.rep-item-caption p{margin:5px 0 0;font-size:12.5px;color:var(--tinta);line-height:1.5;}
+.rep-firmas{display:flex;gap:40px;margin-top:40px;}
+.rep-firma{flex:1;border-top:1.5px solid var(--tinta);padding-top:6px;font-size:11px;text-align:center;color:var(--tinta-suave);}
+.rep-footer{margin-top:24px;padding-top:10px;border-top:1px solid var(--concreto-linea);font-size:9.5px;color:var(--concreto-oscuro);text-align:center;font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;}
+
+@media (max-width:480px){
+  .rep-fotos-grid-pro{grid-template-columns:1fr !important;}
+  .rep-foto-card img{height:220px;}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo-box" id="logoBox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+  </div>
+  <div class="header-text">
+    <div class="obra-tag">GRUPO LOHRE · CONTROL DE OBRA</div>
+    <h1>Bitácora Fotográfica de Obra</h1>
+    <div class="obra-sub" id="obraSubtitulo">Obra Toluca — Estado de México</div>
+  </div>
+  <button class="btn-settings" id="btnSettings" title="Configuración" aria-label="Configuración">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </button>
+</header>
+
+<div id="appMain" style="display:none;">
+<nav class="tabs">
+  <button class="tab-btn active" data-view="reporte">Reporte</button>
+  <button class="tab-btn" data-view="historial">Historial</button>
+  <button class="tab-btn" data-view="resumen">Resumen</button>
+</nav>
+
+<main>
+
+  <!-- ===================== REPORTE (constructor multi-concepto / multi-foto) ===================== -->
+  <div class="view active" id="view-reporte">
+
+    <div class="locked-card" id="reporteLocked" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+      <h3>Sección protegida</h3>
+      <p>Necesitas identificarte con tu correo para registrar avances.</p>
+      <button type="button" class="btn btn-primary" id="btnDesbloquearReporte" style="margin-top:0;">Identificarme</button>
+    </div>
+
+    <div id="reporteFormWrap">
+      <div class="card">
+        <h2>Reporte fotográfico del día<span class="card-sub">Agrega uno o varios conceptos trabajados hoy, cada uno con las fotos que necesites</span></h2>
+        <label for="repFecha">Fecha del reporte</label>
+        <input type="date" id="repFecha">
+
+        <div id="bloquesContainer"></div>
+
+        <button type="button" class="btn btn-ghost" id="btnAddBloque">+ Agregar otro concepto a este reporte</button>
+        <button type="button" class="btn btn-primary" id="btnGuardarReporte">Guardar reporte del día</button>
+        <div class="msg" id="msgReporte"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HISTORIAL ===================== -->
+  <div class="view" id="view-historial">
+    <div class="card no-print">
+      <h2>Generar reporte PDF<span class="card-sub">Filtra y genera el documento con membrete listo para imprimir o guardar como PDF</span></h2>
+      <div class="report-select-row">
+        <div>
+          <label>Concepto</label>
+          <select id="rConcepto"><option value="todos">Todos los conceptos</option></select>
+        </div>
+        <div>
+          <label>Desde</label>
+          <input type="date" id="rDesde">
+        </div>
+        <div>
+          <label>Hasta</label>
+          <input type="date" id="rHasta">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btnGenerarReporte">Generar PDF</button>
+      <div class="msg" id="msgReportePdf"></div>
+    </div>
+
+    <div id="historialLista"><div class="loading">Cargando historial…</div></div>
+  </div>
+
+  <!-- ===================== RESUMEN ===================== -->
+  <div class="view" id="view-resumen">
+
+    <div class="card">
+      <h2>Semáforo de tiempo</h2>
+      <div class="contador-row">
+        <div class="contador-num mono" id="contadorNum">—</div>
+        <div class="contador-text">
+          <div class="disp" id="contadorLabel">días restantes</div>
+          <div class="fechas" id="contadorFechas">—</div>
+        </div>
+      </div>
+      <div id="estadoBadge"></div>
+      <div id="chartTiempoWrap" style="margin-top:16px;">
+        <div class="loading">Cargando…</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Avance en dinero</h2>
+      <div id="dineroResumen"><div class="loading">Cargando…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Avance por capítulo</h2>
+      <div id="chartBarrasWrap"><div class="loading">Cargando…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Desglose por capítulo<span class="card-sub">Toca un capítulo para ver el avance de cada uno de sus conceptos</span></h2>
+      <div class="resumen-total">
+        <div class="stamp mono" id="totalStamp">0%</div>
+        <div class="resumen-total-text">
+          <div class="disp" id="totalConceptos">0 conceptos</div>
+          <div class="sub" id="totalRegistros">0 fotografías en bitácora</div>
+        </div>
+      </div>
+      <div id="resumenLista"><div class="loading">Cargando…</div></div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
+<!-- ===================== MODAL DE CONFIGURACIÓN ===================== -->
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2>Configuración</h2>
+      <button class="modal-close" id="btnCloseSettings" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <label>Logo de la empresa</label>
+      <div class="logo-upload-row">
+        <div class="logo-current" id="logoCurrentBox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:#8D8478;width:26px;height:26px;"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+        </div>
+        <div style="flex:1;">
+          <input type="file" id="fLogo" accept="image/*">
+        </div>
+      </div>
+      <div class="msg" id="msgLogo"></div>
+
+      <label for="cObra" style="margin-top:20px;">Nombre de la obra</label>
+      <input type="text" id="cObra">
+      <label for="cUbicacion">Ubicación / Cliente</label>
+      <input type="text" id="cUbicacion">
+
+      <label style="margin-top:20px;">Plazo de obra (para el contador y la gráfica de avance)</label>
+      <div class="date-row">
+        <div><label style="margin-top:0;font-size:11px;">Inicio</label><input type="date" id="cFechaInicio"></div>
+        <div><label style="margin-top:0;font-size:11px;">Fecha límite</label><input type="date" id="cFechaLimite"></div>
+      </div>
+
+      <button class="btn btn-ghost" id="btnGuardarObra">Guardar datos de obra</button>
+      <div class="msg" id="msgObra"></div>
+
+      <label style="margin-top:22px;">Capítulos de la obra</label>
+      <div class="hint-box">Los capítulos agrupan tus conceptos (por ejemplo: Preliminares, Cimentación, Albañilería, Instalaciones, Acabados). Agrega primero los capítulos y después los conceptos de cada uno.</div>
+      <div class="add-concepto-row">
+        <input type="text" data-role="nombre" id="nuevoCapituloInput" placeholder="Nombre del capítulo (ej. Preliminares)">
+        <button class="btn btn-ghost btn-sm" id="btnAddCapitulo">Agregar</button>
+      </div>
+      <div class="msg" id="msgCapitulos"></div>
+
+      <label style="margin-top:22px;">Conceptos y montos contratados</label>
+      <div class="hint-box" id="hintConceptos">Cargando…</div>
+      <div id="conceptosLista"><div class="loading">Cargando…</div></div>
+      <div class="add-concepto-row">
+        <select id="nuevoConceptoCapitulo" style="min-width:100%;margin-bottom:8px;"></select>
+        <input type="text" data-role="nombre" id="nuevoConceptoInput" placeholder="Nombre del concepto">
+        <input type="number" data-role="importe" id="nuevoConceptoImporte" placeholder="Importe $" min="0" step="0.01">
+        <button class="btn btn-ghost btn-sm" id="btnAddConcepto">Agregar</button>
+      </div>
+      <div class="msg" id="msgConceptos"></div>
+
+      <label style="margin-top:22px;">Acceso y usuarios</label>
+      <div class="hint-box" id="hintAcceso">Cargando…</div>
+      <div id="miCuentaBox"></div>
+
+      <div id="solicitudesWrap" style="display:none;">
+        <label style="margin-top:16px;">Solicitudes pendientes</label>
+        <div id="solicitudesLista"></div>
+      </div>
+
+      <label style="margin-top:16px;">Usuarios con acceso</label>
+      <div id="usuariosLista"><div class="loading">Cargando…</div></div>
+
+      <label style="margin-top:16px;">Agregar usuario directamente</label>
+      <div class="add-concepto-row">
+        <input type="text" id="nuevoUsuarioNombre" placeholder="Nombre" style="flex:1;min-width:110px;">
+        <input type="text" id="nuevoUsuarioEmail" inputmode="email" placeholder="correo@ejemplo.com" style="flex:1.4;min-width:150px;">
+        <select id="nuevoUsuarioRol" style="flex:0.8;min-width:110px;">
+          <option value="captura">Captura</option>
+          <option value="admin">Administrador</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="btnAddUsuario">Agregar</button>
+      </div>
+      <div class="msg" id="msgUsuarios"></div>
+
+      <label style="margin-top:22px;">Datos de la bitácora</label>
+      <div class="hint-box">Esta bitácora es compartida: cualquiera que abra este mismo archivo ve y alimenta los mismos reportes y fotografías de la obra Toluca. Historial y Resumen son de lectura abierta para cualquiera con el link; Reporte y esta Configuración requieren estar en la lista de usuarios con acceso.</div>
+      <button class="btn btn-danger" id="btnReset" style="width:100%;">Borrar todos los reportes</button>
+      <div class="msg" id="msgReset"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL DE IDENTIFICACIÓN (acceso por correo) ===================== -->
+<div class="pin-overlay" id="accessOverlay">
+  <div class="pin-panel" id="accessPanel">
+    <!-- contenido dinámico según el estado (registro / identificación / solicitud pendiente / rol insuficiente) -->
+  </div>
+</div>
+
+<!-- ===================== CONTENEDOR DE REPORTE (solo impresión) ===================== -->
+<div id="reportContent"></div>
+
+<!-- ===================== AVISO DE CONFIGURACIÓN DE FIREBASE (solo se ve si falta configurar) ===================== -->
+<div id="firebaseSetupBanner" style="display:none;position:fixed;inset:0;background:#013644;color:#fff;z-index:999;padding:24px;font-family:Arial,sans-serif;overflow-y:auto;">
+  <div style="max-width:520px;margin:40px auto;background:#fff;color:#1C2128;border-radius:12px;padding:26px 24px;">
+    <h2 style="margin-top:0;color:#013644;font-family:Arial,sans-serif;">Falta conectar la base de datos</h2>
+    <p style="font-size:14px;line-height:1.5;">Esta copia todavía tiene la configuración de Firebase de ejemplo (sin llenar). Sin eso, la app no puede guardar nada.</p>
+    <p style="font-size:14px;line-height:1.5;">Busca en el código el bloque <code>FIREBASE_CONFIG</code> cerca del final del archivo y reemplázalo con los datos reales de tu proyecto de Firebase (apiKey, authDomain, projectId, etc.), luego vuelve a subir el archivo.</p>
+  </div>
+</div>
+
+<!-- ===================== FIREBASE (base de datos compartida) ===================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, deleteDoc,
+    collection, query, where, documentId, getDocs
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // ======================================================================
+  // FIREBASE_CONFIG — se usa el mismo proyecto de Firebase que ya tienes,
+  // pero con una COLECCIÓN distinta (grupo_lohre_obra_toluca), así los
+  // datos de esta obra viven en su propio cajón, separados de otras obras.
+  // Para cada obra nueva, duplica este archivo y cambia solo NOMBRE_COLECCION.
+  // No son secretos: es normal y seguro que vayan escritos aquí, visibles.
+  // ======================================================================
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDN6r4GV_1d7gZgnnHEx04OqtAIENT5xaY",
+    authDomain: "bitacora-egc.firebaseapp.com",
+    projectId: "bitacora-egc",
+    storageBucket: "bitacora-egc.firebasestorage.app",
+    messagingSenderId: "132825479505",
+    appId: "1:132825479505:web:562b019049cf2d0cce7b70"
+  };
+  const NOMBRE_COLECCION = "grupo_lohre_obra_toluca";
+
+  const sinConfigurar = FIREBASE_CONFIG.apiKey === "TU_API_KEY";
+  if(sinConfigurar){
+    document.getElementById("firebaseSetupBanner").style.display = "block";
+  } else {
+    try{
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getFirestore(app);
+      window.__fb = {
+        db, doc, getDoc, setDoc, deleteDoc,
+        collection, query, where, documentId, getDocs,
+        COL: NOMBRE_COLECCION
+      };
+    }catch(e){
+      console.error("No se pudo inicializar Firebase:", e);
+      document.getElementById("firebaseSetupBanner").style.display = "block";
+    }
+  }
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  // Logo por defecto: monograma GL (se reemplaza subiendo el logo real en Configuración)
+  const DEFAULT_LOGO = "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTgwIDkxMiI+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsOTEyKSBzY2FsZSgwLjEsLTAuMSkiPgo8cGF0aCBkPSJNMjYxMyA2NTk0IGMtMTggLTIwIC00MCAtNTAgLTQ4IC02OCAtOCAtMTcgLTM0IC02NyAtNTggLTExMSAtMjQKLTQ0IC02NyAtMTI1IC05NiAtMTgwIC0yOSAtNTUgLTU3IC0xMDQgLTYxIC0xMTAgLTQgLTUgLTI0IC00MSAtNDQgLTgwIC0yMQotMzggLTQ3IC04OCAtNjAgLTExMCAtMzAgLTU0IC0xMjUgLTIzMCAtMTUzIC0yODUgLTEzIC0yNSAtMzQgLTYzIC00NiAtODUKLTI5IC01MiAtMTI0IC0yMjcgLTE1NCAtMjg1IC0xMyAtMjUgLTM1IC02NSAtNDkgLTkwIC0xNCAtMjUgLTQxIC03NCAtNjAKLTExMCAtMjAgLTM2IC01NSAtMTAxIC03OSAtMTQ1IC01MiAtOTQgLTEzNSAtMjYyIC0xMzUgLTI3MyAwIC00IC03IC0yMCAtMTUKLTM2IC0xNCAtMjUgLTMwIC03NyAtNTUgLTE3NiAtMzEgLTExNiA0IC0yOTAgODEgLTQwMyA4MiAtMTIxIDE1NSAtMTcwIDMxNAotMjEyIDE2NCAtNDMgMzcwIC01NSA5MzcgLTU1IDUwOSAwIDUxNSAwIDUzNCAtMjEgMjEgLTIzIDc2IC0xMDkgMTU5IC0yNDkgODkKLTE1MCAxNDkgLTI0OCAxODcgLTMwMiAxMCAtMTUgMjEgLTQxIDI0IC01NyA1IC0yNiAzIC0zMSAtMTggLTM2IC0xNCAtNCAtMzc2Ci01IC04MDQgLTMgLTY5NCAzIC03ODkgNiAtODc0IDIxIC0xMTggMjIgLTIyMyA1MiAtMjcyIDc4IC0zOCAyMCAtNjggMjUgLTY4CjExIDAgLTQgMjIgLTM0IDQ5IC02NyAxMDUgLTEyOCAyNjAgLTIwNiA0NzcgLTIzOSA4NiAtMTQgMjI5IC0xNiA5NTUgLTE2IDk0NwowIDg5OSAtMyA4OTkgNjMgMCAxOCAtNyA0MyAtMTUgNTcgLTggMTQgLTIyIDM5IC0zMCA1NSAtOSAxNyAtMjcgNDggLTQwIDcwCi0xMyAyMiAtMzQgNTYgLTQ1IDc1IC0xMSAxOSAtMjkgNDkgLTQwIDY1IC0xMSAxNyAtMjcgNDQgLTM3IDYyIC0yMyA0MSAtMTMyCjIyNyAtMTU4IDI2OSAtMTEgMTggLTQ3IDc5IC03OSAxMzYgLTcyIDEyNSAtMTE1IDE4MSAtMTcwIDIxNiBsLTQxIDI3IC02NjUgNgpjLTcyNCA2IC03MzEgNyAtODQ3IDY1IC0xMTYgNTkgLTE5MSAxNjggLTIwMCAyOTQgLTQgNDYgMCA3OCAxMiAxMTAgOSAyNSAyMQo2MCAyNyA3OSA1IDE5IDE2IDQ0IDIzIDU1IDEyIDIwIDI5IDUxIDExMCAyMDEgMTggMzMgNTIgOTYgNzYgMTQwIDI0IDQ0IDU0CjEwMCA2NyAxMjUgMTIgMjUgMzMgNjMgNDYgODUgMjggNTAgOTMgMTY4IDExOCAyMTUgMTAgMTkgMzAgNTUgNDQgODAgMTQgMjUKNDEgNzQgNjAgMTEwIDE5IDM2IDQ1IDgzIDU4IDEwNSAxMiAyMiA0MyA3OCA2OCAxMjUgMjUgNDcgNjMgMTE3IDg0IDE1NSA2NgoxMTkgNzEgMTI4IDEwOCAyMDMgMjcgNTIgNDIgNzIgNTYgNzIgMjAgMCA2MCAtMzMgNjAgLTQ5IDAgLTUgMTcgLTM2IDM4IC02OAoyMCAtMzIgNDIgLTY3IDQ5IC03OCAyNiAtNDIgMTI5IC0yMDggMTU1IC0yNDggMTUgLTIzIDMxIC00OSAzNSAtNTcgNCAtOCAyNAotNDAgNDQgLTcxIDQ2IC02OSA1NCAtOTcgMzQgLTEyOSAtOCAtMTQgLTI0IC00MyAtMzUgLTY1IC0xMSAtMjIgLTMwIC01OCAtNDMKLTgwIC0yNyAtNDcgLTEyMCAtMjIwIC0xNTQgLTI4NSAtMTMgLTI1IC0zNCAtNjMgLTQ2IC04NSAtMTMgLTIyIC00OSAtODkgLTgyCi0xNTAgLTMyIC02MCAtNzQgLTEzOSAtOTQgLTE3NSAtMTkgLTM2IC00NiAtODUgLTU5IC0xMTAgLTEyIC0yNSAtMzQgLTY1IC00OAotOTAgLTE0IC0yNSAtNDAgLTcyIC01NyAtMTA1IC0xNyAtMzMgLTQyIC03NyAtNTUgLTk4IC0zNyAtNjAgLTMwIC02NCAxMDAKLTU5IDEzMCA1IDEyMiAwIDE4MiAxMTYgMjAgMzkgNDEgNzggNDYgODYgMTggMjkgMTcwIDMwMiAxNzAgMzA2IDAgMiAzMCA1Nwo2NyAxMjIgMzYgNjQgNzcgMTM3IDkwIDE2MiAxMyAyNSAyOCA1MiAzMyA2MCAxOSAzMiA4OSAxNTggMTE5IDIxNSAxOCAzMyA0Ngo4NSA2MyAxMTUgMjggNDkgMzEgNjQgMzIgMTQwIDEgOTMgMSA5MSAtMTM5IDMxNSAtMjQgMzkgLTUzIDg2IC02NSAxMDUgLTExCjE5IC0yNiA0NCAtMzMgNTQgLTUwIDc3IC05OCAxNTQgLTEzMiAyMTAgLTIyIDM2IC01OCA5NSAtODAgMTMwIC0yMiAzNSAtNTYKODkgLTc1IDEyMSAtOTYgMTU2IC0xMjQgMTc1IC0xNzcgMTE5eiBNODU2NyA0NzAzIGMtMTIgLTExIC04IC0xNzYzIDMgLTE3NjMKMzA0IC00IDE0MDYgMiAxNDEyIDggNSA1IDcgOTEgNiAxOTMgbC0zIDE4NCAtNDcwIDMgYy00MjggMiAtNDcxIDQgLTQ4MiAxOQotMjAgMjcgLTE4IDI2NyAzIDI4NyAxMyAxNCA2NiAxNiA0MzAgMTYgbDQxNCAwIC0yIDE3OCAtMyAxNzcgLTQxNSAzIGMtMzc2IDIKLTQxNiA0IC00MjcgMTkgLTkgMTEgLTEzIDU3IC0xMyAxMzggMCAxMDYgMiAxMjQgMTkgMTM5IDE3IDE1IDU5IDE3IDQ3MSAxNgoyNDggLTEgNDU0IDEgNDU3IDQgNCA0IDYgMjc0IDMgMzc5IDAgOSAtMTM5NCAxMCAtMTQwMyAweiIgZmlsbD0iIzAxMzY0NCIvPgo8cGF0aCBkPSJNMjY3OSA1NzU4IGMtNyAtMTMgLTI2IC00OCAtNDIgLTc4IC01MyAtOTcgLTEyMCAtMjI0IC0xNDUgLTI3MCAtMjQKLTQ3IC03NiAtMTQ0IC0xMzIgLTI0NSAtMTggLTMzIC01MyAtOTggLTc4IC0xNDUgLTI0IC00NyAtNDggLTg5IC01MiAtOTUgLTQKLTUgLTMzIC01OSAtNjUgLTEyMCAtMzIgLTYwIC03NCAtMTM5IC05NCAtMTc1IC03NyAtMTQyIC05NCAtMTg0IC05OSAtMjQ2IC00Ci01NyAtMiAtNjMgMjggLTk3IDM2IC00MSA5MyAtNTkgMTE1IC0zNiA3IDggMjkgNDMgNDggNzkgOTEgMTcxIDEyNiAyMzcgMjI4CjQyNSAxNSAyOCA0MyA4MiA2MyAxMjAgMjAgMzkgNTQgMTAyIDc0IDE0MCA2NCAxMjAgMTU0IDI4NyAxODcgMzUwIDE3IDMzIDUwCjkzIDczIDEzMyAyMyA0MSA0MiA3NyA0MiA4MSAwIDMgLTE1IDI5IC0zMyA1NiAtMTggMjggLTQ1IDcxIC02MCA5OCAtMzEgNTMKLTQxIDU3IC01OCAyNXogTTQ2NTUgNDcxMSBjLTE5NyAtMjYgLTM5OSAtMTI2IC01NDEgLTI2OCAtMTEzIC0xMTIgLTE5NCAtMjU2Ci0yMzYgLTQyMCAtMzEgLTExOSAtMzIgLTMyOSAtMSAtNDQ4IDIxIC04MSA4NyAtMjMzIDEyNiAtMjg5IDEwMyAtMTQ3IDI1NgotMjY5IDQxNyAtMzMzIDEzMCAtNTIgMjE1IC02NyAzODUgLTY3IDE0NCAxIDE3MCAzIDI2MCAyOCA1NSAxNSAxMDUgMzEgMTEwCjM2IDYgNCAyMSAxMSAzNSAxNSA5OSAzMCAzMDYgMTk0IDM2NyAyOTAgMjAgMzIgMzUgNDUgNTEgNDUgMTIgMCAyMiAtNiAyMwotMTIgMSAtNyAyIC05NCAzIC0xOTMgbDEgLTE4MCAyMzAgMCAyMzAgMCAzIDMzMCBjMiAyOTYgNCAzMzEgMTkgMzQzIDEzIDkgOTQKMTIgMzI0IDEyIDI3MyAwIDMwOCAtMiAzMjAgLTE3IDExIC0xMiAxNSAtODYgMTkgLTM0MiBsNSAtMzI2IDIyOCAtMyBjMTc4IC0yCjIyNyAwIDIyOCAxMCAwIDcgMCAxMjQgLTEgMjU5IC0xIDIxMiAxIDI0NyAxNCAyNTggMTUgMTIgNTUgMTcgMTEzIDEzIDE4IC0yCjU5IC01NyAxOTQgLTI1OSA5NCAtMTQyIDE3OCAtMjY0IDE4NyAtMjcwIDEyIC0xMCA4MyAtMTMgMjc0IC0xMyAyNjYgMCAyNzcgMgoyNDQgMzkgLTggOSAtNDAgNTQgLTcxIDEwMSAtMzIgNDcgLTgxIDExOSAtMTEwIDE2MCAtMjkgNDEgLTgwIDExNyAtMTE0IDE2NwotMzUgNTEgLTY3IDk1IC03MiA5OSAtNSAzIC05IDE5IC05IDM1IDAgMjUgNiAzMyAzOCA0NyA2MCAyNyAxMjUgNzcgMTc5IDEzNQo5MSAxMDAgMTMzIDIyMSAxMzMgMzg0IDAgMjI1IC03MiAzNjcgLTI0NyA0OTEgLTE4IDEyIC0zNiAyMiAtNDAgMjIgLTQgMCAtMjEKNyAtMzggMTYgLTE2IDkgLTcwIDI4IC0xMjAgNDIgLTg5IDI1IC05NSAyNSAtNTQ0IDMwIC0yOTUgMiAtNDU3IDAgLTQ2MyAtNgotNiAtNiAtMTAgLTEyNCAtOSAtMzIxIDIgLTMwMCAxIC0zMTEgLTE5IC0zMzEgLTE5IC0xOSAtMzEgLTIwIC0zMjIgLTIwIC0xNzMKMCAtMzA5IDQgLTMxOCAxMCAtMTMgOCAtMTYgNjAgLTIwIDMzNyBsLTUgMzI4IC0yMzAgMCAtMjMwIDAgMCAtMTc1IGMtMSAtOTYKLTQgLTE4MSAtOCAtMTg3IC0xNSAtMjMgLTMzIC0xMyAtNjcgMzUgLTQ5IDcwIC05NyAxMTggLTE3NSAxNzYgLTE3MSAxMjcKLTMzNCAxODMgLTU1NSAxOTAgLTc0IDMgLTE2MiAxIC0xOTUgLTN6IG0zNDEgLTQ1MSBjODAgLTQwIDE3NiAtMTMwIDIxOCAtMjA1CjEzMCAtMjMxIDYzIC01MzIgLTE0OSAtNjc3IC05MCAtNjEgLTEzMCAtNzIgLTI2MCAtNzIgLTExNSAwIC0xMjMgMSAtMTkwIDMzCi04MyA0MCAtMTg5IDE0MSAtMjI4IDIxNyAtNzggMTU1IC03OCAzNDAgMCA0OTYgNTAgMTAwIDE4NiAyMTEgMjkxIDIzOCAyMCA1Cjg1IDggMTQzIDYgOTggLTIgMTEyIC01IDE3NSAtMzZ6IG0yNjQ2IC0xIGMxMzQgLTUyIDE5MCAtMTg2IDEzMCAtMzA4IC0yMwotNDYgLTEwMiAtMTExIC0xNDkgLTEyMiAtMjEgLTUgLTEwNiAtOSAtMTkwIC05IC0xNDAgMCAtMTUzIDIgLTE2MyAxOSAtNiAxMgotMTAgOTggLTEwIDIxMSAwIDExMyA0IDE5OSAxMCAyMTEgMTAgMTcgMjMgMTkgMTY1IDE5IDEzMiAwIDE2MiAtMyAyMDcgLTIxegpNMTM3MCAzOTIxIGMwIC0xMCAxNCAtNTEgMzAgLTkyIDEyMiAtMjk1IDI5NCAtNDI3IDYyMCAtNDc1IDk0IC0xNCAyMjMgLTE4CjcxOCAtMjEgNDUzIC00IDYwMiAtMiA2MDIgNyAwIDYgLTE1IDM1IC0zNCA2MyAtMTggMjkgLTQ1IDczIC02MCA5OCBsLTI3IDQ3Ci01ODIgNSBjLTUzNiA0IC01OTAgNiAtNjg4IDI1IC0yNTAgNDkgLTQwMiAxMzQgLTUxOCAyOTEgLTI5IDM5IC01NSA3MSAtNTcKNzEgLTIgMCAtNCAtOCAtNCAtMTl6IiBmaWxsPSIjMDg3MjlBIi8+CjxwYXRoIGQ9Ik0yNTg1IDY1OTQgYy0xOSAtMjYgLTM1IC01MSAtMzUgLTU3IDAgLTUgMTIgOCAyNiAyOSAxNCAyMSAzNSA0NyA0Ngo1NyAxMSA5IDE1IDE3IDEwIDE3IC02IDAgLTI3IC0yMSAtNDcgLTQ2eiBNMjY4NSA2NjI4IGMzMiAtMTkgNjMgLTYyIDE2MAotMjIzIDQ1IC03NSA5MSAtMTM1IDU0IC03MCAtMTMgMjIgLTMzIDU0IC00NCA3MiAtMTEgMTcgLTM4IDYwIC01OSA5NSAtNTggOTIKLTk1IDEzOCAtMTE0IDEzOCAtMTQgLTEgLTEzIC0zIDMgLTEyeiBNMjQ5OCA2NDQyIGMtOCAtMTUgLTM1IC02MyAtNTggLTEwNwotMjQgLTQ0IC02MCAtMTExIC04MiAtMTQ5IC0yMSAtMzggLTM3IC03MCAtMzUgLTcyIDQgLTQgNjEgOTcgMTMyIDIzMSAyNiA1MAo1MiA5NiA1OCAxMDMgNSA3IDggMTQgNSAxNyAtMiAyIC0xMSAtOCAtMjAgLTIzeiBNMjk0MSA2MjUzIGMxMyAtMjEgMzMgLTUyCjQ0IC02OSAxMSAtMTggMzggLTYyIDYwIC05OSAyMiAtMzYgNDggLTc2IDU4IC04OCAyMSAtMjQgLTYgMjUgLTU4IDEwNSAtMTYKMjYgLTUwIDc5IC03NCAxMTggLTI0IDM4IC00NSA3MCAtNDggNzAgLTIgMCA2IC0xNyAxOCAtMzd6IE0yNjQ2IDYxODQgYy05Ci0yNCAtNyAtMzEgNSAtMTEgMTAgMTcgNDkgMjQgNDkgOSAwIC00IDE1IC0zMSAzMyAtNTkgMTcgLTI5IDU2IC05MCA4NiAtMTM3CjI5IC00NyA1NSAtODYgNTggLTg2IDUgMCAwIDggLTQyIDc1IC02NyAxMDUgLTk1IDE1MSAtMTE1IDE4OCAtMjIgNDAgLTYyIDUyCi03NCAyMXogTTI1NzcgNjA0OCBjLTMyIC01NSAtNTYgLTEwMiAtNTQgLTEwNCAyIC0yIDI5IDQyIDYwIDk4IDMxIDU2IDU2IDEwMwo1NCAxMDUgLTIgMSAtMjkgLTQzIC02MCAtOTl6IE0yMjc5IDYwMzggYy0xOSAtMzQgLTQyIC03NiAtNTEgLTkzIC05IC0xNiAtMjEKLTM5IC0yNiAtNTAgLTYgLTExIC0yNiAtNDkgLTQ2IC04NCAtMjAgLTM1IC0zNSAtNjUgLTMzIC02NyA0IC00IDYyIDk3IDEzMgoyMzEgMjYgNTAgNTIgOTYgNTggMTAzIDUgNyA4IDE1IDUgMTcgLTMgMyAtMjAgLTIzIC0zOSAtNTd6IE0zMTQyIDU5MzQgYzEzCi0yMiAzMSAtNTIgNDEgLTY1IDEwIC0xMyA4IC02IC01IDE3IC0xMyAyMiAtMzEgNTIgLTQxIDY1IC0xMCAxMyAtOCA2IDUgLTE3egpNMjQ5NSA1OTA0IGMtOSAtMTQgLTE1IC0yNyAtMTMgLTMwIDIgLTIgMTIgMTAgMjIgMjYgMjEgMzcgMTUgNDAgLTkgNHogTTI5MDEKNTg1MyBjMjUgLTQxIDY0IC05NCA1OCAtNzggLTcgMTkgLTcxIDExNSAtNzYgMTE1IC0yIDAgNiAtMTcgMTggLTM3eiBNMjQzNwo1NzkzIGMtMjEgLTM2IC0zNiAtNjggLTM0IC02OSAyIC0yIDIwIDI2IDQwIDYzIDIxIDM2IDM2IDY4IDM0IDY5IC0yIDIgLTIwCi0yNiAtNDAgLTYzeiBNMzIyMSA1ODAzIGMxMiAtMjEgMjggLTQ1IDM0IC01MyA3IC04IDIyIC0zNCAzNSAtNTcgMTMgLTI0IDI1Ci00MSAyOCAtMzkgNCA0IDAgMTEgLTY4IDExOSAtNDUgNzAgLTY4IDk0IC0yOSAzMHogTTI5ODEgNTcyNSBjMjUgLTQ0IDU5IC05MQo1OSAtODIgMCA3IC00MyA3NCAtNjUgMTAyIC05IDExIC02IDIgNiAtMjB6IE0yMDcxIDU2NTQgYy0yNCAtNDEgLTQxIC03NyAtMzkKLTc5IDIgLTIgMjMgMzAgNDYgNzIgMjMgNDIgNDEgNzggMzkgNzkgLTIgMiAtMjMgLTMwIC00NiAtNzJ6IE0yMzM3IDU2MDgKYy0zMiAtNTUgLTU2IC0xMDIgLTU0IC0xMDQgMiAtMiAyOSA0MiA2MCA5OCAzMSA1NiA1NiAxMDMgNTQgMTA1IC0yIDEgLTI5Ci00MyAtNjAgLTk5eiBNMzMyNyA1NTg4IGM5IC05MSAtMyAtMTM3IC02OCAtMjUzIC0zMyAtNTkgLTU4IC0xMDkgLTU2IC0xMTEgNQotNiAxMDcgMTgwIDEyMyAyMjQgMTQgNDEgMTcgMTMzIDQgMTcyIC01IDE2IC02IDQgLTMgLTMyeiBNMzA0OSA1NjE1IGMxNyAtMzQKMzEgLTUxIDMxIC0zOSAwIDcgLTkgMjIgLTIxIDM1IC0xNiAxOSAtMTggMjAgLTEwIDR6IE0zMDU4IDU1MTUgYy0xMCAtMTMgLTE4Ci0yNiAtMTggLTMwIDAgLTMgLTE4IC0zNyAtNDAgLTc2IC0yMiAtMzkgLTQwIC03NCAtNDAgLTc3IDEgLTkgMzkgNDEgNDAgNTEgMAo0IDE4IDQwIDQwIDc5IDQyIDczIDQ5IDk0IDE4IDUzeiBNMTk1NyA1NDQzIGMtMjEgLTM2IC0zNiAtNjggLTM0IC02OSAyIC0yCjIwIDI2IDQwIDYzIDIxIDM2IDM2IDY4IDM0IDY5IC0yIDIgLTIwIC0yNiAtNDAgLTYzeiBNMjI1OCA1NDY1IGMtMTAgLTEzIC0xOAotMjYgLTE4IC0yOSAwIC00IC0yNyAtNTQgLTYwIC0xMTIgLTMzIC01OCAtNjAgLTEwNyAtNjAgLTExMCAwIC0yIC0yNyAtNTIKLTYwIC0xMTAgLTM0IC01OSAtNTkgLTEwOCAtNTcgLTExMCAzIC0zIDExMiAxODYgMTMwIDIyNiA0IDggMTggMzMgMzAgNTUgMTMKMjIgNDAgNzEgNjAgMTA5IDIwIDM4IDQyIDc1IDQ4IDgzIDcgNyAxMCAxNSA4IDE3IC0yIDIgLTEyIC02IC0yMSAtMTl6IE00ODE0CjUzNzUgYy0xNjAgLTk2IC0xNjYgLTMyNSAtMTEgLTQzMiAzNyAtMjYgNDggLTI4IDEzMiAtMjggODMgMCA5NSAyIDEzNCAyOCAyMwoxNSA0NSAzOCA1MCA1MCA5IDI1IDYgMTUxIC00IDE2NiAtMTAgMTcgLTE2MCAxNCAtMTc0IC0zIC0xOSAtMjIgMTIgLTM5IDYzCi0zNCA2MiA3IDc2IC00IDc2IC02MSAwIC02NCAtMzAgLTkzIC0xMDMgLTEwMSAtNzUgLTggLTEyMiAzIC0xNjUgMzcgLTEwMSA4MgotOTIgMjQ5IDE4IDMzMSA0MiAzMiA0OCAzNCAxMTEgMzAgNDcgLTIgNzQgLTkgODcgLTIyIDIyIC0xOSA2MyAtMTkgNjkgMSAyIDYKLTEzIDIzIC0zNCAzNyAtMzMgMjMgLTQ4IDI2IC0xMjMgMjYgLTcyIDAgLTkxIC00IC0xMjYgLTI1eiBtMjg5IC0yMzkgYzYgLTE2Ci0yIC0yOCAtMTQgLTIwIC0xMiA3IC0xMSAzNCAwIDM0IDUgMCAxMSAtNiAxNCAtMTR6IG0tMzAzIC0xNTEgYzcgLTggOCAtMTUgMgotMTUgLTUgMCAtMTUgNyAtMjIgMTUgLTcgOCAtOCAxNSAtMiAxNSA1IDAgMTUgLTcgMjIgLTE1eiBNNTk3MCA1MzkwIGMtMTMgLTgKLTE1IC00NiAtMTYgLTIyOCAtMSAtMTIxIDIgLTIyNSA2IC0yMzIgNCAtNyAxNSAtMTAgMjQgLTcgMTMgNSAxNiAyMSAxNiA3NyAwCjEwMCA3IDExMCA3OSAxMTAgNjYgMCA2NyAtMSAxNjEgLTEyOSAzMiAtNDQgNTEgLTYxIDY0IC01OSAyNiA0IDMwIDIyIDEwIDQyCi0xNyAxOCAtMTA0IDEzNCAtMTA0IDE0MCAwIDIgMjEgMTYgNDYgMzIgNTMgMzMgNzQgNjggNzQgMTE5IDAgNTIgLTI0IDkxIC03MwoxMjAgLTQwIDIzIC01NCAyNSAtMTU4IDI1IC02MyAwIC0xMjEgLTUgLTEyOSAtMTB6IG0yNjQgLTU3IGMzOCAtMzIgNDYgLTQ2CjQ2IC04NCAwIC0zMCAtNyAtNDMgLTM1IC02OCAtMzQgLTMwIC0zOSAtMzEgLTEyOCAtMzEgLTU5IDAgLTk3IDQgLTEwNSAxMgotMTkgMTkgLTE2IDE2MyA1IDE4MyAyMiAyMyAxODYgMTQgMjE3IC0xMnogbS00NCAtMjI5IGMwIC0xNCAtMyAtMTQgLTE1IC00Ci04IDcgLTE1IDE0IC0xNSAxNiAwIDIgNyA0IDE1IDQgOCAwIDE1IC03IDE1IC0xNnogbTExNCAtMTY0IGMtNiAtNSAtNTMgNTIKLTU0IDY1IDAgNSAxMyAtNiAyOSAtMjUgMTYgLTE5IDI3IC0zNyAyNSAtNDB6IE04MzkyIDUzODcgYy0xNCAtMTYgLTE5IC00NDQKLTUgLTQ1OCA1IC01IDE3IC03IDI2IC0zIDE0IDUgMTcgMjAgMTcgNzUgMCA4MyA3IDg5IDExMCA4OSAxMjAgMCAxOTIgNTggMTkyCjE1NCAwIDYxIC0yNyAxMDQgLTgxIDEzMyAtMzggMjAgLTU5IDIzIC0xNDYgMjMgLTcxIDAgLTEwNiAtNCAtMTEzIC0xM3ogbTI0MwotNTcgYzcyIC00NSA2NSAtMTM5IC0xNCAtMTc5IC00NiAtMjQgLTE1OSAtMjkgLTE3OSAtOSAtOCA4IC0xMiA0NiAtMTIgMTA1IDAKNzcgMyA5NCAxOCAxMDIgMjggMTYgMTUwIDQgMTg3IC0xOXogTTk2NTAgNTM3OSBjLTg5IC01NCAtMTMwIC0xMjQgLTEzMCAtMjI0CjAgLTEzMyA4OSAtMjMwIDIxOSAtMjQyIDEwNCAtMTAgMTg0IDMyIDIzNyAxMjMgMjMgMzkgMjcgNTcgMjcgMTI0IDAgNjkgLTQKODQgLTMwIDEyNyAtMTcgMjggLTUwIDYyIC03OSA4MSAtNDUgMjkgLTU1IDMyIC0xMjkgMzIgLTYzIDAgLTg3IC00IC0xMTUgLTIxegptMjEzIC01MCBjNjMgLTQyIDEwMiAtMTE4IDk1IC0xOTAgLTYgLTU5IC00NSAtMTIxIC05OCAtMTU3IC0zMCAtMjEgLTQ1IC0yMwotMTA2IC0yMCAtNjAgMyAtNzUgNyAtMTA1IDMyIC0xNTAgMTI1IC03MyAzNjYgMTE3IDM2NiA0MCAwIDYwIC03IDk3IC0zMXoKbTYyIC05IGMxNiAtMTYgMjUgLTMzIDIwIC0zNyAtNCAtNSAtMTAgLTIgLTEyIDUgLTMgNyAtMTcgMjQgLTMxIDM4IC0xNSAxMwotMjIgMjQgLTE2IDI0IDYgMCAyMyAtMTMgMzkgLTMweiBtLTMzNSAtMzUgYy03IC05IC0xNSAtMTMgLTE4IC0xMCAtMyAyIDEgMTEKOCAyMCA3IDkgMTUgMTMgMTggMTAgMyAtMiAtMSAtMTEgLTggLTIweiBtMzIgLTI5MiBjMTIgLTEzIDE4IC0yMyAxMiAtMjMgLTE1CjAgLTY0IDU0IC02NCA3MSAxIDEwIDUgOCAxNSAtNiA4IC0xMSAyNCAtMzAgMzcgLTQyeiBNNzE1MCA1MjE4IGMwIC0xOTYgNgotMjE3IDc0IC0yNzMgMzUgLTI4IDQzIC0zMCAxMjAgLTMwIDc2IDAgODYgMiAxMjAgMjkgNjggNTEgODEgOTcgODEgMjgxIGwwCjE2MCAtMjUgMCAtMjUgMCAtNSAtMTc4IC01IC0xNzkgLTM3IC0zNCBjLTM1IC0zMSAtNDMgLTM0IC0xMDMgLTM0IC02MCAwIC02OAozIC0xMDMgMzQgbC0zNyAzNCAtNSAxNzkgYy01IDE3NSAtNSAxNzggLTI3IDE4MSBsLTIzIDMgMCAtMTczeiBNMTg1OSA1MjYzCmMtNjMgLTExNCAtNjkgLTEyNyAtNDAgLTkxIDExIDE0IDIxIDI5IDIxIDMyIDAgNCAxOCAzOSA0MCA3OCAyMiAzOSAzOSA3MiAzNwo3NCAtMiAyIC0yOCAtNDAgLTU4IC05M3ogTTI5MTcgNTI1MyBjLTIxIC0zNiAtMzYgLTY4IC0zNCAtNjkgMiAtMiAyMCAyNiA0MQo2MiAyMSAzNiAzNiA2OCAzNCA3MCAtMyAyIC0yMSAtMjYgLTQxIC02M3ogTTMxNzUgNTE4NCBjLTkgLTE0IC0xNSAtMjcgLTEzCi0zMCAyIC0yIDEyIDEwIDIyIDI2IDIxIDM3IDE1IDQwIC05IDR6IE0yODMxIDUwOTIgYy0yMyAtNDIgLTQ3IC04NCAtNTIgLTkyCi01IC04IC0xMyAtMjQgLTE4IC0zNSAtNSAtMTEgLTI1IC00OSAtNDUgLTg0IC0yMCAtMzUgLTM1IC02NSAtMzMgLTY3IDQgLTQKNjIgOTcgMTMyIDIzMSAyNiA1MCA1MiA5NiA1OCAxMDMgNSA3IDggMTUgNSAxNyAtMiAzIC0yMyAtMzAgLTQ3IC03M3ogTTE3NTQKNTA2NyBjLTIyIC0zOSAtNDQgLTc5IC00NyAtODcgLTQgLTggLTIzIC00MiAtNDIgLTc1IC0xOSAtMzMgLTM0IC02NCAtMzQgLTcwCi0xIC0xNCAyNiAzMiA5NCAxNjAgMzEgNjEgNjIgMTE2IDY4IDEyMyA1IDcgOCAxNSA1IDE3IC0yIDMgLTIyIC0yOCAtNDQgLTY4egpNMzA3NyA1MDAzIGMtNDMgLTc0IC03NiAtMTM3IC03NCAtMTM5IDIgLTIgMzggNTggODAgMTMzIDQzIDc1IDc2IDEzOCA3NCAxMzkKLTIgMiAtMzggLTU4IC04MCAtMTMzeiBNMTk1NyA0OTEzIGMtMjEgLTM2IC0zNiAtNjggLTM0IC02OSAyIC0yIDIwIDI2IDQwIDYzCjIxIDM2IDM2IDY4IDM0IDY5IC0yIDIgLTIwIC0yNiAtNDAgLTYzeiBNMjkxNyA0NzEzIGMtNDMgLTc0IC03NiAtMTM3IC03NAotMTM5IDIgLTIgMzggNTggODAgMTMzIDQzIDc1IDc2IDEzOCA3NCAxMzkgLTIgMiAtMzggLTU4IC04MCAtMTMzeiBNMTg1Ngo0NzI5IGMtMzEgLTU2IC01NiAtMTAzIC01MyAtMTA1IDIgLTIgMjkgNDIgNjAgOTggMzIgNTUgNTYgMTAyIDU0IDEwNCAtMiAyCi0yOSAtNDIgLTYxIC05N3ogTTE1OTAgNDc1OSBjLTE2IC0zNCAtMzAgLTY0IC0zMCAtNjggMCAtOSAzMiA0NiA1MiA5MiAyOSA2MQoxMSA0MiAtMjIgLTI0eiBNMjYzNyA0NzMzIGMtMjEgLTM2IC0zNiAtNjggLTM0IC02OSAyIC0yIDIwIDI2IDQxIDYyIDIxIDM2CjM2IDY4IDM0IDcwIC0zIDIgLTIxIC0yNiAtNDEgLTYzeiBNODU0NiA0NzE0IGMtMTQgLTEzIC0xNiAtMTEwIC0xNiAtODg1IDAKLTU3NSA0IC04NzcgMTAgLTg5MCA2IC0xMCAxNiAtMTkgMjMgLTE5IDkgMCA5IDIgMCA4IC0xMCA2IC0xMyAyMDIgLTEzIDg5MCAwCjQ4NiAyIDg4NyA1IDg5MiAxMCAxNiAxNDA4IDEzIDE0MjMgLTIgMTcgLTE3IDE3IC0zNzkgMCAtMzk2IC05IC05IC0xMjcgLTEyCi00NzAgLTEyIC00NDIgMCAtNDU4IC0xIC00NjggLTE5IC01IC0xMSAtMTAgLTY3IC0xMCAtMTI1IDAgLTgyIDMgLTEwOCAxNgotMTIwIDE0IC0xNCA2MyAtMTYgNDIxIC0xNSAyNjYgMSA0MDggLTIgNDE1IC05IDggLTggMTQgLTI2MCA5IC0zNTkgLTEgLTEwCi05MSAtMTMgLTQxNSAtMTMgLTM2NCAwIC00MTcgLTIgLTQzMCAtMTYgLTEzIC0xMiAtMTYgLTM5IC0xNiAtMTMyIDAgLTY0IDQKLTEyMyA5IC0xMzAgNyAtMTEgOTMgLTE0IDQ3MSAtMTMgMzM5IDIgNDY2IC0xIDQ3NiAtMTAgMTkgLTE1IDIxIC0zODggMiAtNDA3Ci04IC04IC04IC0xMiAtMSAtMTIgNiAwIDE0IDcgMTcgMTYgMTAgMjYgNyAzODggLTQgNDA0IC04IDEzIC03NiAxNiAtNDgyIDIwCmwtNDczIDUgLTMgMTE5IGMtMiA3OCAxIDEyMyA5IDEzMiA5IDEyIDg0IDE0IDQyMyAxNCAzMDcgMCA0MTUgMyA0MjQgMTIgOCA4CjEyIDY0IDEyIDE4NSAwIDE2MCAtMiAxNzUgLTIwIDE5MyAtMTkgMTkgLTMzIDIwIC00MjUgMTkgLTIyMiAwIC00MDkgMiAtNDE1CjYgLTE1IDkgLTEzIDIxOCAyIDIzMyA5IDkgMTI3IDEyIDQ3MCAxMiA0NDIgMCA0NTggMSA0NjggMTkgMTUgMjkgMTMgMzk0IC0yCjQwOSAtOSA5IC0xODMgMTIgLTcxOSAxMiAtNjI4IDAgLTcwOSAtMiAtNzIzIC0xNnogTTE1MzcgNDY0NSBjLTkgLTIwIC0xNwotNDEgLTE3IC00OCAxIC03IDEwIDggMjEgMzEgMTEgMjQgMTkgNDYgMTcgNDggLTMgMiAtMTIgLTEyIC0yMSAtMzF6IE0yNTUyCjQ1NzYgYy0yMyAtNDAgLTQyIC03OCAtNDIgLTg0IDAgLTUgLTcgLTE1IC0xNSAtMjIgLTggLTcgLTE1IC0xOCAtMTUgLTI0IDAKLTEyIDM5IDM0IDQwIDQ3IDAgNCAxOCA0MCA0MCA3OSAyMiAzOSAzOSA3MiAzNyA3NCAtMiAyIC0yMiAtMzAgLTQ1IC03MHoKTTE0OTcgNDUzMiBjLTkgLTI2IC0xNyAtNTggLTE2IC03MiAxIC0yMCAyIC0yMSA2IC01IDIgMTEgMTEgNDIgMjAgNjggMjAgNjMKMTIgNzAgLTEwIDl6IE0yODE4IDQ1MzUgYy0xMCAtMTMgLTE4IC0yNyAtMTggLTMwIDAgLTMgLTI3IC01MyAtNjEgLTExMSAtMzMKLTU4IC01OSAtMTA4IC01NyAtMTEwIDUgLTQgMTI4IDIxMSAxMjggMjIzIDAgMyA3IDE1IDE3IDI1IDkgMTAgMTQgMjAgMTIgMjIKLTIgMiAtMTIgLTYgLTIxIC0xOXogTTE3NDIgNDQ4MyBjLTUgLTIxIC0xMyAtNTggLTE2IC04MyAtMyAtMjggMiAtMTYgMTUgMzQKMjAgODAgMjEgMTE3IDEgNDl6IE0xNDc0IDQzNDAgYzAgLTUyIDEgLTc0IDMgLTQ3IDIgMjYgMiA2OCAwIDk1IC0yIDI2IC0zIDQKLTMgLTQ4eiBNMjQxNiA0MzI3IGMtNjAgLTEwNiAtNjMgLTEzMSAtMTcgLTEzMyAyMCAtMiAyMCAtMSAxIDMgLTEyIDIgLTIzIDEwCi0yNiAxNyAtMyA3IDIwIDU3IDUxIDExMCAzMSA1NCA1NSA5OSA1MyAxMDIgLTIgMiAtMzAgLTQzIC02MiAtOTl6IE0xNzMxCjQzMjUgYzAgLTE2IDkgLTQ4IDIwIC03MCAxMCAtMjIgMTYgLTI5IDEyIC0xNSAtMzEgMTEzIC0zMiAxMTYgLTMyIDg1eiBNMjY0Mwo0MjMzIGMtMTcgLTE4IC0yNiAtMzMgLTE5IC0zMyAxMSAwIDYyIDU5IDU0IDYzIC0xIDIgLTE3IC0xMiAtMzUgLTMweiBNMTQ4MQo0MjIyIGMtMSAtMTMgMTggLTYzIDQxIC0xMTAgNDcgLTk4IDE0MSAtMjAyIDIxOCAtMjQzIDYxIC0zMiAxNjkgLTY5IDIwMCAtNjgKMTQgMCAyMSAyIDE1IDQgLTUgMSAtNDUgMTMgLTg4IDI1IC0xMDQgMjkgLTE2MCA2MiAtMjMyIDEzNSAtNjAgNjAgLTEyOSAxNzgKLTE0NiAyNDkgLTYgMjUgLTcgMjcgLTggOHogTTE3ODkgNDE4MyBjMTIgLTE3IDM2IC00NCA1NCAtNTkgMzYgLTMwIDE1MCAtODQKMTc1IC04MyAxMCAwIDUgNCAtOSA5IC02OSAyMCAtMTYzIDc2IC0yMDEgMTE5IC0yNSAyOCAtMzIgMzQgLTE5IDE0eiBNMjQ5OAo0MjAzIGMxNyAtMiA0NyAtMiA2NSAwIDE3IDIgMyA0IC0zMyA0IC0zNiAwIC01MCAtMiAtMzIgLTR6IE0yMDgwIDQwMjggYzI1Ci00IDMyNiAtMTAgNjcwIC0xMyAzNDQgLTMgNjM5IC04IDY1NSAtMTEgMzUgLTcgODggLTM3IDEzMCAtNzMgbDMwIC0yNiAtMjUKMjggYy00MyA0OSAtMTAwIDc2IC0xODYgODcgLTkwIDExIC0xMzQzIDE5IC0xMjc0IDh6IE0xMzQwIDM5ODAgYzAgLTEyIDI4Ci0yNSAzNiAtMTcgMyAzIC00IDEwIC0xNSAxNyAtMTUgNyAtMjEgNyAtMjEgMHogTTM1NjkgMzg4MiBjNiAtMTIgMTYgLTI0IDIyCi0yOCA4IC00IDggLTEgMCAxNCAtNiAxMiAtMTYgMjQgLTIyIDI4IC04IDQgLTggMSAwIC0xNHogTTM2MDAgMzgzNiBjMCAtNCA4Ci0xOSAxOCAtMzQgMjEgLTMyIDIzIC0zNiAxMDIgLTE3NCAzNCAtNjAgNjcgLTExMSA3MyAtMTE1IDcgLTQgNSA0IC00IDE3IC0yMQozMiAtMTIwIDIwMiAtMTM4IDIzOCAtMTYgMzIgLTUxIDc4IC01MSA2OHogTTIwMzAgMzc4MyBjNTMgLTEzIDE3NyAtMTYgNjg3Ci0yMCBsNjIzIC00IDIxIC0yNyBjMTggLTI0IDQ1IC02NiAxMjggLTIwMiAxNCAtMjIgMjcgLTM3IDI5IC0zNSAzIDMgLTIgMTMKLTEwIDIyIC04IDEwIC0yOSA0MyAtNDcgNzMgLTY4IDExNiAtOTggMTYyIC0xMTIgMTcxIC04IDUgLTI1MyA5IC01NzQgOSAtNDM1CjAgLTU4NSA0IC02NzAgMTUgLTEzNiAxOCAtMTYwIDE4IC03NSAtMnogTTM1MzIgMzQ2MCBjMzYgLTYzIDYxIC0xMDEgNjUgLTk3CjQgNSAtMzQgNjcgLTYzIDEwMiAtMTUgMTkgLTE1IDE5IC0yIC01eiBNMzg4OSAzMzQ1IGMxNyAtMzMgMzEgLTUxIDMxIC00MCAwCjYgLTEwIDIxIC0yMSAzNSAtMTMgMTcgLTE3IDE4IC0xMCA1eiBNMzYyMiAzMzE0IGMxMyAtMjIgMzEgLTUyIDQxIC02NSAxMAotMTMgOCAtNiAtNSAxNyAtMTMgMjIgLTMxIDUyIC00MSA2NSAtMTAgMTMgLTggNiA1IC0xN3ogTTM5NDggMzI0NSBjNTYgLTkxCjEyOCAtMjIwIDE0MCAtMjQ4IDE3IC0zOSAxNSAtNTEgLTEzIC04MSBsLTI0IC0yNiAtODkzIDAgYy03NDUgMCAtOTAzIDMgLTk1MwoxNSAtMzMgOCAtNjkgMTQgLTgwIDE0IC0xMSAwIDE0IC05IDU1IC0xOSA3MSAtMTggMTI3IC0xOSA5NzMgLTIwIGw4OTkgMCAyOQoyOSBjMTYgMTYgMjkgNDAgMjkgNTIgMCAyNSAtMTQ5IDI5MiAtMTc5IDMyMiAtNyA3IDEgLTEwIDE3IC0zOHogTTE2ODcgMzI2NApjLTI1IC0yNSA0MiAtMTM1IDEyMCAtMTk3IDMwIC0yNCAyNiAtMTggLTE4IDI5IC02NiA2OSAtOTkgMTE2IC05OSAxMzggMCAyMgoxMiAyMCA3MyAtOCA2NyAtMzIgMTgzIC02NiAyMTYgLTY1IDIxIDEgMjAgMyAtOSA5IC05MyAxOSAtMTYwIDQzIC0yNzEgOTggLTMKMSAtOCAtMSAtMTIgLTR6IE0zNjg5IDMyMDUgYzE3IC0zNCAzMSAtNTEgMzEgLTM5IDAgNyAtOSAyMiAtMjEgMzUgLTE2IDE5Ci0xOCAyMCAtMTAgNHogTTIwOTAgMzE0NCBjNjcgLTExIDI0OSAtMTUgODUwIC0yMCA3MDIgLTYgNzY2IC01IDc3OSAxMCA4IDkgOQoxNiAzIDE2IC02IDAgLTE0IC00IC0xNyAtMTAgLTEzIC0yMSAtMTM0NiAtOSAtMTY0MCAxNCAtNTAgNCAtNDYgMyAyNSAtMTB6Ck0xODU0IDMwMzIgYzE1IC0yNSAyMjkgLTEyMiAyNDEgLTExMCAzIDIgLTI2IDE1IC02MyAyOCAtMzcgMTMgLTcxIDI2IC03NyAzMAotMzcgMjUgLTEwNyA2MSAtMTAxIDUyeiIgZmlsbD0iIzk2OTY5NiIvPgo8L2c+Cjwvc3ZnPgo=";
+
+  let capitulos = [];   // [{id, codigo, nombre}]
+  let conceptos = [];   // [{id, codigo, nombre, importe, capituloId}]
+  let reportes = [];    // [{id, fecha, ts, items:[{itemId, conceptoId, avance, descripcion, fotoIds:[]}]}]
+  let config = {
+    logo: DEFAULT_LOGO,
+    obra:"Obra Toluca",
+    ubicacion:"Toluca, Estado de México",
+    fechaInicio:"",
+    fechaLimite:""
+  };
+  let bloques = [];          // constructor en memoria del reporte que se está armando
+  let fotosCache = new Map(); // fotoId -> dataUrl
+  let expandidos = new Set(); // reporteId actualmente expandido en Historial
+  let editandoConceptoId = null;
+  let capitulosExpandidos = new Set(); // ids de capítulo abiertos en la pestaña Resumen
+
+  let usuarios = [];       // [{email, nombre, rol:'admin'|'captura'}]  (compartido)
+  let solicitudes = [];    // [{email, nombre, fecha}]                  (compartido)
+  let currentUser = null;  // {email, nombre, rol} — solo en memoria, se pierde al recargar
+  const MASTER_EMAIL = "casalohr11@gmail.com"; // administrador maestro: único que puede eliminar
+  function esMaster(){ return !!(currentUser && (currentUser.email||"").toLowerCase() === MASTER_EMAIL); }
+  let accessResolve = null;
+  let accessModo = null;   // 'admin' | 'captura' — qué nivel se está pidiendo
+
+  const $ = (id) => document.getElementById(id);
+  const todayISO = () => new Date().toISOString().slice(0,10);
+
+  function uid(prefix){ return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7); }
+  function escapeHtml(s){ return (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function fmtFecha(iso){
+    if(!iso) return "";
+    const [y,m,d] = iso.split("-");
+    return d+"/"+m+"/"+y;
+  }
+  function fmtFechaLarga(iso){
+    if(!iso) return "";
+    const dt = new Date(iso+"T00:00:00");
+    return dt.toLocaleDateString("es-MX", {day:"2-digit", month:"long", year:"numeric"});
+  }
+  function fmtMoney(n){
+    n = Math.round(n || 0);
+    return "$" + n.toLocaleString("es-MX");
+  }
+  function showMsg(el, text, ok){
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "err");
+    setTimeout(()=>{ el.className = "msg"; }, 3800);
+  }
+  function diasEntre(isoA, isoB){
+    const a = new Date(isoA+"T00:00:00").getTime();
+    const b = new Date(isoB+"T00:00:00").getTime();
+    return Math.round((b-a) / 86400000);
+  }
+
+  // Esta obra arranca SIN catálogo precargado: los capítulos y conceptos
+  // (con sus importes) se capturan en Configuración según el contrato de Toluca.
+  function buildDefaultCatalogo(){
+    // Catálogo precargado de la Obra Toluca: ampliación de terraza (14 conceptos).
+    // Los importes se capturan/ajustan en Configuración según el contrato.
+    const capId = "cap_toluca_1";
+    const nombres = [
+      "Ampliación de terraza a un costado del deck (estructura a base de viga/montén, metal en general)",
+      "Colocación de lámina reforzada para echar el firme",
+      "Trabajos de estructura menor para realizar pérgola",
+      "Trabajos de estructura menor para realizar barra",
+      "Echar firme de concreto para recibir porcelanato",
+      "Forrar barra a base de durock para recibir piedra sinterizada",
+      "Colocación de porcelanato en toda el área",
+      "Poner película en vidrios de pérgola",
+      "Colocar vidrios en pérgola",
+      "Forrar barra a base de piedra sinterizada",
+      "Acondicionar instalaciones de agua y luz para tarjas y refrigeradores",
+      "Instalar 2 tarjas con trampa de grasa en barra",
+      "Instalar asador a nivel",
+      "Trazo y nivelación del área de ampliación",
+      "Aplicación de primario anticorrosivo y esmalte en estructura metálica",
+      "Impermeabilización de firme y entrega de pendientes para desagüe pluvial",
+      "Instalación de gas para asador (línea, regulador y prueba de hermeticidad)",
+      "Salidas eléctricas y contactos en barra para refrigeradores y equipos",
+      "Iluminación en pérgola y terraza (salidas y colocación de luminarias)",
+      "Colocación de zoclo de porcelanato en perímetro",
+      "Junteo y sellado de porcelanato y piedra sinterizada",
+      "Sellado perimetral de vidrios de pérgola (silicón estructural)",
+      "Retiro de escombro y acarreos fuera de obra",
+      "Limpieza en general"
+    ];
+    return {
+      capitulos: [{id: capId, codigo: "1", nombre: "Ampliación de Terraza"}],
+      conceptos: nombres.map((n, i) => ({
+        id: "c_toluca_" + (i+1),
+        codigo: "1." + (i+1),
+        nombre: n,
+        importe: 0,
+        capituloId: capId
+      }))
+    };
+  }
+
+  // ---------------- Storage helpers (Firebase Firestore) ----------------
+  let fbReadyPromise = null;
+  function esperarFirebase(){
+    if(!fbReadyPromise){
+      fbReadyPromise = (async ()=>{
+        let intentos = 0;
+        while(!window.__fb && intentos < 100){
+          await new Promise(r=>setTimeout(r, 50));
+          intentos++;
+        }
+        return !!window.__fb;
+      })();
+    }
+    return fbReadyPromise;
+  }
+  async function storageGet(key, shared){
+    try{
+      if(!(await esperarFirebase())) return null;
+      const fb = window.__fb;
+      const snap = await fb.getDoc(fb.doc(fb.db, fb.COL, key));
+      if(!snap.exists()) return null;
+      return snap.data().value;
+    }catch(e){ console.error("storageGet falló", key, e); return null; }
+  }
+  async function storageSet(key, value, shared){
+    try{
+      if(!(await esperarFirebase())) return false;
+      const fb = window.__fb;
+      await fb.setDoc(fb.doc(fb.db, fb.COL, key), { value: value, actualizado: Date.now() });
+      return true;
+    }catch(e){ console.error("storageSet falló", key, e); return false; }
+  }
+  async function storageDelete(key, shared){
+    try{
+      if(!(await esperarFirebase())) return;
+      const fb = window.__fb;
+      await fb.deleteDoc(fb.doc(fb.db, fb.COL, key));
+    }catch(e){ console.error("storageDelete falló", key, e); }
+  }
+  async function storageListPrefix(prefix, shared){
+    try{
+      if(!(await esperarFirebase())) return [];
+      const fb = window.__fb;
+      const q = fb.query(
+        fb.collection(fb.db, fb.COL),
+        fb.where(fb.documentId(), ">=", prefix),
+        fb.where(fb.documentId(), "<", prefix + "\uf8ff")
+      );
+      const snaps = await fb.getDocs(q);
+      return snaps.docs.map(d=>d.id);
+    }catch(e){ console.error("storageListPrefix falló", prefix, e); return []; }
+  }
+  async function obtenerFoto(fotoId){
+    if(fotosCache.has(fotoId)) return fotosCache.get(fotoId);
+    const val = await storageGet("foto:"+fotoId, true);
+    if(val) fotosCache.set(fotoId, val);
+    return val;
+  }
+
+  // ---------------- Compresión de imágenes ----------------
+  function compressImage(file){
+    return new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("No se pudo leer el archivo"));
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("No se pudo procesar la imagen"));
+        img.onload = () => {
+          const maxDim = 1000;
+          let w = img.width, h = img.height;
+          if(w > h && w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; }
+          else if(h >= w && h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.62));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // muestra el logo de inmediato mientras carga el storage
+  $("logoBox").innerHTML = '<img src="'+DEFAULT_LOGO+'" alt="Logo Grupo Lohre">';
+
+  // ---------------- Carga inicial ----------------
+  async function cargarTodo(){
+    const [confRaw, concRaw, capRaw, usuariosRaw, solicitudesRaw] = await Promise.all([
+      storageGet("config", true),
+      storageGet("conceptos", true),
+      storageGet("capitulos", true),
+      storageGet("usuarios", true),
+      storageGet("solicitudes", true)
+    ]);
+
+    let logoFallback = false;
+    if(confRaw){
+      try{ config = Object.assign(config, JSON.parse(confRaw)); }catch(e){}
+      if(!config.logo){ config.logo = DEFAULT_LOGO; logoFallback = true; }
+    } else {
+      await storageSet("config", JSON.stringify(config), true);
+    }
+    if(logoFallback){ await storageSet("config", JSON.stringify(config), true); }
+
+    try{ usuarios = usuariosRaw ? JSON.parse(usuariosRaw) : []; }catch(e){ usuarios = []; }
+    try{ solicitudes = solicitudesRaw ? JSON.parse(solicitudesRaw) : []; }catch(e){ solicitudes = []; }
+
+    if(concRaw && capRaw){
+      try{
+        conceptos = JSON.parse(concRaw);
+        capitulos = JSON.parse(capRaw);
+      }catch(e){
+        const cat = buildDefaultCatalogo();
+        capitulos = cat.capitulos; conceptos = cat.conceptos;
+        await storageSet("conceptos", JSON.stringify(conceptos), true);
+        await storageSet("capitulos", JSON.stringify(capitulos), true);
+      }
+    } else {
+      // primera carga: se siembra el catálogo de Toluca (ampliación de terraza, 14 conceptos)
+      const cat = buildDefaultCatalogo();
+      capitulos = cat.capitulos; conceptos = cat.conceptos;
+      await storageSet("conceptos", JSON.stringify(conceptos), true);
+      await storageSet("capitulos", JSON.stringify(capitulos), true);
+    }
+
+    const keys = await storageListPrefix("reporte:", true);
+    const vals = await Promise.all(keys.map(k => storageGet(k, true)));
+    reportes = vals.filter(Boolean).map(v => { try{ return JSON.parse(v); }catch(e){ return null; } }).filter(Boolean);
+    reportes.sort((a,b) => (b.ts||0) - (a.ts||0));
+
+    aplicarConfigUI();
+    renderConceptoSelects();
+    resetBloques();
+    renderHistorial();
+    renderResumen();
+    renderConfigConceptos();
+
+    // landing / inicio de sesión obligatorio: nadie ve nada hasta identificarse con su correo
+    await solicitarAcceso("captura", {cancelable:false});
+    renderReporteAccess();
+    $("appMain").style.display = "";
+  }
+
+  function aplicarConfigUI(){
+    $("obraSubtitulo").textContent = config.ubicacion || "";
+    $("cObra").value = config.obra || "";
+    $("cUbicacion").value = config.ubicacion || "";
+    $("cFechaInicio").value = config.fechaInicio || "";
+    $("cFechaLimite").value = config.fechaLimite || "";
+    if(config.logo){
+      $("logoBox").innerHTML = '<img src="'+config.logo+'" alt="Logo Grupo Lohre">';
+      $("logoCurrentBox").innerHTML = '<img src="'+config.logo+'" alt="Logo Grupo Lohre">';
+    }
+  }
+
+  // ---------------- Tabs ----------------
+  document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+      btn.classList.add("active");
+      $("view-"+btn.dataset.view).classList.add("active");
+      if(btn.dataset.view==="reporte") renderReporteAccess();
+      if(btn.dataset.view==="historial") renderHistorial();
+      if(btn.dataset.view==="resumen") renderResumen();
+    });
+  });
+
+  // ================================================================
+  //  PERMISOS DE ACCESO (identificación por correo, roles: admin / captura)
+  // ================================================================
+  let accessStep = "identify"; // bootstrap | identify | need-name | pending | insufficient
+  let accessEmailTemp = "";
+  let accessCancelable = true;
+
+  function roleSatisfies(rol, requerido){
+    if(requerido === "captura") return rol === "admin" || rol === "captura";
+    return rol === "admin";
+  }
+  function esCorreoValido(v){
+    v = (v||"").trim();
+    return v.length > 3 && v.indexOf("@") > 0 && v.indexOf(".", v.indexOf("@")) > v.indexOf("@");
+  }
+
+  function abrirAccessOverlay(){ $("accessOverlay").classList.add("open"); }
+  function cerrarAccessOverlay(){ $("accessOverlay").classList.remove("open"); }
+
+  function solicitarAcceso(rolRequerido, opts){
+    opts = opts || {};
+    accessCancelable = opts.cancelable !== false;
+    return new Promise((resolve)=>{
+      if(currentUser){
+        if(roleSatisfies(currentUser.rol, rolRequerido)){ resolve(true); return; }
+        accessResolve = resolve;
+        accessStep = "insufficient";
+        renderAccessPanel();
+        abrirAccessOverlay();
+        return;
+      }
+      accessResolve = resolve;
+      accessModo = rolRequerido;
+      accessStep = usuarios.length === 0 ? "bootstrap" : "identify";
+      renderAccessPanel();
+      abrirAccessOverlay();
+    });
+  }
+
+  function cancelBtnHtml(etiqueta){
+    return accessCancelable ? '<button type="button" class="btn btn-ghost" id="accessCancelar">'+etiqueta+'</button>' : '';
+  }
+
+  function renderAccessPanel(){
+    const panel = $("accessPanel");
+    if(accessStep === "bootstrap"){
+      panel.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'+
+        '<h3>Regístrate como administrador</h3>'+
+        '<p>Eres la primera persona en entrar a esta bitácora de Grupo Lohre. Tu correo va a quedar como administrador — después podrás dar de alta a los demás desde Configuración.</p>'+
+        '<form id="accessForm" novalidate>'+
+          '<label style="margin-top:0;font-size:11px;">Tu nombre</label>'+
+          '<input type="text" id="accessNombre" autocomplete="name">'+
+          '<label style="font-size:11px;">Tu correo</label>'+
+          '<input type="text" id="accessEmail" inputmode="email" autocomplete="email" placeholder="tu@correo.com">'+
+          '<div class="pin-error" id="accessError"></div>'+
+          '<div class="pin-actions">'+
+            cancelBtnHtml("Cancelar")+
+            '<button type="submit" class="btn btn-primary" style="margin-top:0;">Registrarme</button>'+
+          '</div>'+
+        '</form>';
+    } else if(accessStep === "identify"){
+      panel.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>'+
+        '<h3>¿Quién eres?</h3>'+
+        '<p>Escribe tu correo para continuar.</p>'+
+        '<form id="accessForm" novalidate>'+
+          '<input type="text" id="accessEmail" inputmode="email" autocomplete="email" placeholder="tu@correo.com">'+
+          '<div class="pin-error" id="accessError"></div>'+
+          '<div class="pin-actions">'+
+            cancelBtnHtml("Cancelar")+
+            '<button type="submit" class="btn btn-primary" style="margin-top:0;">Continuar</button>'+
+          '</div>'+
+        '</form>';
+    } else if(accessStep === "need-name"){
+      panel.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'+
+        '<h3>Solicitar acceso</h3>'+
+        '<p>'+escapeHtml(accessEmailTemp)+' todavía no tiene acceso. Escribe tu nombre para avisarle al administrador.</p>'+
+        '<form id="accessForm" novalidate>'+
+          '<input type="text" id="accessNombre" placeholder="Tu nombre" autocomplete="name">'+
+          '<div class="pin-error" id="accessError"></div>'+
+          '<div class="pin-actions">'+
+            cancelBtnHtml("Atrás")+
+            '<button type="submit" class="btn btn-primary" style="margin-top:0;">Enviar solicitud</button>'+
+          '</div>'+
+        '</form>';
+    } else if(accessStep === "pending"){
+      panel.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'+
+        '<h3>Solicitud pendiente</h3>'+
+        '<p>Ya le avisamos al administrador que <strong>'+escapeHtml(accessEmailTemp)+'</strong> necesita acceso. En cuanto te lo den, toca "Ya me dieron acceso".</p>'+
+        '<div class="pin-error" id="accessError"></div>'+
+        '<div class="pin-actions">'+
+          cancelBtnHtml("Cerrar")+
+          '<button type="button" class="btn btn-primary" style="margin-top:0;" id="accessReintentar">Ya me dieron acceso</button>'+
+        '</div>';
+    } else if(accessStep === "insufficient"){
+      panel.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>'+
+        '<h3>No tienes permiso de administrador</h3>'+
+        '<p>Tu correo (<strong>'+escapeHtml(currentUser?currentUser.email:"")+'</strong>) tiene rol de captura. Pide a un administrador que te dé permiso de administrador si lo necesitas.</p>'+
+        '<div class="pin-actions">'+
+          '<button type="button" class="btn btn-primary" style="margin-top:0;" id="accessCancelar">Entendido</button>'+
+        '</div>';
+    }
+
+    const form = $("accessForm");
+    if(form) form.addEventListener("submit", onAccessFormSubmit);
+    const cancelBtn = $("accessCancelar");
+    if(cancelBtn) cancelBtn.addEventListener("click", onAccessCancel);
+    const retryBtn = $("accessReintentar");
+    if(retryBtn) retryBtn.addEventListener("click", onAccessRetry);
+  }
+
+  function mostrarErrorAcceso(msg){
+    const err = $("accessError");
+    if(!err) return;
+    err.textContent = msg;
+    err.style.display = "block";
+  }
+
+  async function onAccessFormSubmit(e){
+    e.preventDefault();
+    if(accessStep === "bootstrap"){
+      const nombre = $("accessNombre").value.trim();
+      const email = $("accessEmail").value.trim().toLowerCase();
+      if(!nombre){ mostrarErrorAcceso("Escribe tu nombre."); return; }
+      if(!esCorreoValido(email)){ mostrarErrorAcceso("Escribe un correo válido, por ejemplo nombre@correo.com."); return; }
+      const nuevo = {email:email, nombre:nombre, rol:"admin"};
+      const listaNueva = usuarios.concat([nuevo]);
+      const ok = await storageSet("usuarios", JSON.stringify(listaNueva), true);
+      if(ok){
+        usuarios = listaNueva;
+        currentUser = nuevo;
+        cerrarAccessOverlay();
+        const resolve = accessResolve; accessResolve = null;
+        if(resolve) resolve(true);
+      } else {
+        mostrarErrorAcceso("No se pudo guardar. Si todavía estás viendo la vista previa sin publicar, el guardado no funciona hasta que publiques este archivo. Si ya está publicado, revisa tu conexión e intenta de nuevo.");
+      }
+    } else if(accessStep === "identify"){
+      const email = $("accessEmail").value.trim().toLowerCase();
+      if(!esCorreoValido(email)){ mostrarErrorAcceso("Escribe un correo válido, por ejemplo nombre@correo.com."); return; }
+      const u = usuarios.find(x=>x.email===email);
+      if(u){
+        currentUser = u;
+        const satisface = roleSatisfies(u.rol, accessModo);
+        if(satisface){
+          cerrarAccessOverlay();
+          const resolve = accessResolve; accessResolve = null;
+          if(resolve) resolve(true);
+        } else {
+          accessStep = "insufficient";
+          renderAccessPanel();
+        }
+        return;
+      }
+      const s = solicitudes.find(x=>x.email===email);
+      if(s){
+        accessEmailTemp = email;
+        accessStep = "pending";
+        renderAccessPanel();
+        return;
+      }
+      accessEmailTemp = email;
+      accessStep = "need-name";
+      renderAccessPanel();
+    } else if(accessStep === "need-name"){
+      const nombre = $("accessNombre").value.trim();
+      if(!nombre){ mostrarErrorAcceso("Escribe tu nombre."); return; }
+      const listaNueva = solicitudes.concat([{email: accessEmailTemp, nombre: nombre, fecha: todayISO()}]);
+      const ok = await storageSet("solicitudes", JSON.stringify(listaNueva), true);
+      if(ok){
+        solicitudes = listaNueva;
+        accessStep = "pending";
+        renderAccessPanel();
+      } else {
+        mostrarErrorAcceso("No se pudo enviar. Si todavía estás viendo la vista previa sin publicar, el guardado no funciona hasta que publiques este archivo. Si ya está publicado, revisa tu conexión e intenta de nuevo.");
+      }
+    }
+  }
+
+  async function onAccessRetry(){
+    const raw = await storageGet("usuarios", true);
+    try{ usuarios = raw ? JSON.parse(raw) : usuarios; }catch(e){}
+    const u = usuarios.find(x=>x.email===accessEmailTemp);
+    if(u){
+      currentUser = u;
+      const satisface = roleSatisfies(u.rol, accessModo);
+      if(satisface){
+        cerrarAccessOverlay();
+        const resolve = accessResolve; accessResolve = null;
+        if(resolve) resolve(true);
+        return;
+      }
+    }
+    mostrarErrorAcceso("Todavía no aparece tu acceso. Pídele al administrador que lo confirme y vuelve a intentar.");
+  }
+
+  function onAccessCancel(){
+    if(!accessCancelable) return;
+    cerrarAccessOverlay();
+    const resolve = accessResolve; accessResolve = null;
+    if(resolve) resolve(false);
+  }
+
+  function renderReporteAccess(){
+    const abierto = !!(currentUser && roleSatisfies(currentUser.rol, "captura"));
+    $("reporteLocked").style.display = abierto ? "none" : "block";
+    $("reporteFormWrap").style.display = abierto ? "block" : "none";
+  }
+  $("btnDesbloquearReporte").addEventListener("click", async ()=>{
+    const ok = await solicitarAcceso("captura");
+    if(ok) renderReporteAccess();
+  });
+
+  // ---------------- Modal configuración ----------------
+  $("btnSettings").addEventListener("click", async ()=>{
+    const ok = await solicitarAcceso("admin");
+    if(!ok) return;
+    const [uRaw, sRaw] = await Promise.all([storageGet("usuarios", true), storageGet("solicitudes", true)]);
+    try{ usuarios = uRaw ? JSON.parse(uRaw) : usuarios; }catch(e){}
+    try{ solicitudes = sRaw ? JSON.parse(sRaw) : solicitudes; }catch(e){}
+    renderConfigAcceso();
+    $("settingsOverlay").classList.add("open");
+  });
+  $("btnCloseSettings").addEventListener("click", ()=> $("settingsOverlay").classList.remove("open"));
+  $("settingsOverlay").addEventListener("click", (e)=>{ if(e.target.id==="settingsOverlay") $("settingsOverlay").classList.remove("open"); });
+
+  // ---------------- Selects de concepto (agrupados por capítulo) ----------------
+  function buildOptgroupsHtml(selectedId){
+    let html = "";
+    capitulos.forEach(cap=>{
+      const items = conceptos.filter(c=>c.capituloId===cap.id);
+      if(items.length===0) return;
+      html += '<optgroup label="'+escapeHtml(cap.codigo+' '+cap.nombre)+'">';
+      items.forEach(c=>{
+        html += '<option value="'+c.id+'" '+(c.id===selectedId?'selected':'')+'>'+escapeHtml(c.nombre)+'</option>';
+      });
+      html += '</optgroup>';
+    });
+    // conceptos sin capítulo asignado (por si acaso), al final
+    const huerfanos = conceptos.filter(c=>!capitulos.some(cap=>cap.id===c.capituloId));
+    if(huerfanos.length){
+      html += '<optgroup label="Otros conceptos">';
+      huerfanos.forEach(c=>{ html += '<option value="'+c.id+'" '+(c.id===selectedId?'selected':'')+'>'+escapeHtml(c.nombre)+'</option>'; });
+      html += '</optgroup>';
+    }
+    return html;
+  }
+
+  function renderConceptoSelects(){
+    $("rConcepto").innerHTML = '<option value="todos">Todos los conceptos</option>' + buildOptgroupsHtml(null);
+  }
+
+  function nombreConcepto(id){
+    const c = conceptos.find(x=>x.id===id);
+    return c ? c.nombre : "Concepto eliminado";
+  }
+  function importeConcepto(id){
+    const c = conceptos.find(x=>x.id===id);
+    return c ? (c.importe||0) : 0;
+  }
+  function nombreCapitulo(id){
+    const c = capitulos.find(x=>x.id===id);
+    return c ? c.codigo+" "+c.nombre : "Sin capítulo";
+  }
+  function conceptosDeCapitulo(capituloId){
+    return conceptos.filter(c=>c.capituloId===capituloId);
+  }
+  function importeCapitulo(capituloId){
+    return conceptosDeCapitulo(capituloId).reduce((s,c)=>s+(c.importe||0),0);
+  }
+  function dineroAvanzadoCapitulo(capituloId){
+    return conceptosDeCapitulo(capituloId).reduce((s,c)=>s+dineroAvanzadoConcepto(c.id),0);
+  }
+  function avanceCapitulo(capituloId){
+    const importe = importeCapitulo(capituloId);
+    if(importe<=0) return 0;
+    return Math.round((dineroAvanzadoCapitulo(capituloId)/importe)*100);
+  }
+
+  // ---------------- Cálculo de avance ----------------
+  function todosLosItems(){
+    const out = [];
+    reportes.forEach(rep=>{
+      (rep.items||[]).forEach(it=>{
+        out.push(Object.assign({}, it, {fecha: rep.fecha, ts: rep.ts, reporteId: rep.id}));
+      });
+    });
+    out.sort((a,b)=> a.fecha === b.fecha ? a.ts-b.ts : (a.fecha < b.fecha ? -1 : 1));
+    return out;
+  }
+
+  function avanceConceptoEnFecha(conceptoId, fechaISO, itemsOrdenados){
+    let ultimo = 0;
+    for(const it of itemsOrdenados){
+      if(it.conceptoId !== conceptoId) continue;
+      if(it.fecha > fechaISO) break;
+      ultimo = it.avance;
+    }
+    return ultimo;
+  }
+
+  function maxAvanceRegistrado(conceptoId, itemsOrdenados){
+    let max = 0;
+    (itemsOrdenados || todosLosItems()).forEach(it=>{
+      if(it.conceptoId === conceptoId && it.avance > max) max = it.avance;
+    });
+    return max;
+  }
+
+  function ultimoAvance(conceptoId){
+    const items = todosLosItems();
+    return avanceConceptoEnFecha(conceptoId, todayISO(), items);
+  }
+
+  function promedioEnFecha(fechaISO, itemsOrdenados){
+    if(conceptos.length === 0) return 0;
+    let suma = 0;
+    conceptos.forEach(c => { suma += avanceConceptoEnFecha(c.id, fechaISO, itemsOrdenados); });
+    return suma / conceptos.length;
+  }
+
+  function dineroAvanzadoConcepto(conceptoId){
+    return importeConcepto(conceptoId) * (ultimoAvance(conceptoId)/100);
+  }
+  function totalContratado(){
+    return conceptos.reduce((s,c)=>s+(c.importe||0),0);
+  }
+  function totalAvanzadoDinero(){
+    return conceptos.reduce((s,c)=>s+dineroAvanzadoConcepto(c.id),0);
+  }
+
+  // piso de avance: no se puede retroceder respecto a lo ya registrado (histórico + otros bloques de esta misma sesión)
+  function pisoAvance(conceptoId, exceptBlocId){
+    let piso = maxAvanceRegistrado(conceptoId);
+    bloques.forEach(b=>{
+      if(b.blocId !== exceptBlocId && b.conceptoId === conceptoId){
+        piso = Math.max(piso, b.avance);
+      }
+    });
+    return piso;
+  }
+
+  // ================================================================
+  //  PESTAÑA 1: REPORTE (constructor multi-concepto / multi-foto)
+  // ================================================================
+  $("repFecha").value = todayISO();
+
+  function nuevoBloque(){
+    const conceptoId = conceptos[0] ? conceptos[0].id : "";
+    const piso = conceptoId ? maxAvanceRegistrado(conceptoId) : 0;
+    return {
+      blocId: uid("bloc"),
+      conceptoId: conceptoId,
+      avance: piso,
+      descripcion: "",
+      fotos: []   // [{tempId, dataUrl}]
+    };
+  }
+
+  function resetBloques(){
+    bloques = [nuevoBloque()];
+    renderBloques();
+  }
+
+  function bloqueTemplate(b, idx){
+    const opts = buildOptgroupsHtml(b.conceptoId);
+    const fotosHtml = b.fotos.map(f=>
+      '<div class="fotoThumb"><img src="'+f.dataUrl+'"><button type="button" class="rm" data-tmp="'+f.tempId+'" aria-label="Quitar foto">✕</button></div>'
+    ).join("");
+    const piso = pisoAvance(b.conceptoId, b.blocId);
+    return ''+
+    '<div class="bloque" data-blocid="'+b.blocId+'">'+
+      '<div class="bloque-head">'+
+        '<span class="bloque-num">Concepto '+(idx+1)+'</span>'+
+        (bloques.length>1 ? '<button type="button" class="btn-icon blocRemove" title="Quitar concepto" aria-label="Quitar concepto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
+      '</div>'+
+      '<label>Concepto</label>'+
+      '<select class="blocSelect">'+(opts || '<option value="">Agrega capítulos y conceptos en Configuración</option>')+'</select>'+
+      '<label>Avance de este concepto</label>'+
+      '<div class="avance-row"><input type="range" class="blocRange" min="'+piso+'" max="100" step="1" value="'+b.avance+'"><span class="avance-num mono blocAvanceNum">'+b.avance+'%</span></div>'+
+      (piso>0 ? '<div class="floor-hint">Ya se registró '+piso+'% para este concepto — no puede bajar de ahí.</div>' : '')+
+      '<label>Descripción</label>'+
+      '<textarea class="blocDesc" placeholder="Qué se ejecutó, observaciones del día...">'+escapeHtml(b.descripcion)+'</textarea>'+
+      '<label>Fotografías ('+b.fotos.length+')</label>'+
+      '<div class="fotos-grid">'+
+        fotosHtml+
+        '<label class="fotoAddTile">+ Agregar<br>foto<input type="file" class="blocFotoInput" accept="image/*" multiple></label>'+
+      '</div>'+
+    '</div>';
+  }
+
+  function renderBloques(){
+    const cont = $("bloquesContainer");
+    cont.innerHTML = bloques.map((b,idx)=>bloqueTemplate(b,idx)).join("");
+
+    bloques.forEach(b=>{
+      const wrap = cont.querySelector('[data-blocid="'+b.blocId+'"]');
+      if(!wrap) return;
+
+      wrap.querySelector(".blocSelect").addEventListener("change", (e)=>{
+        b.conceptoId = e.target.value;
+        b.avance = pisoAvance(b.conceptoId, b.blocId);
+        renderBloques();
+      });
+
+      wrap.querySelector(".blocRange").addEventListener("input", (e)=>{
+        b.avance = parseInt(e.target.value, 10);
+        wrap.querySelector(".blocAvanceNum").textContent = b.avance + "%";
+      });
+
+      wrap.querySelector(".blocDesc").addEventListener("input", (e)=>{
+        b.descripcion = e.target.value;
+      });
+
+      wrap.querySelector(".blocFotoInput").addEventListener("change", async (e)=>{
+        const files = Array.from(e.target.files || []);
+        if(files.length === 0) return;
+        for(const file of files){
+          try{
+            const dataUrl = await compressImage(file);
+            b.fotos.push({tempId: uid("tmp"), dataUrl: dataUrl});
+          }catch(err){ /* se omite archivo que falló */ }
+        }
+        renderBloques();
+      });
+
+      wrap.querySelectorAll(".fotoThumb .rm").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          b.fotos = b.fotos.filter(f=>f.tempId !== btn.dataset.tmp);
+          renderBloques();
+        });
+      });
+
+      const btnRemove = wrap.querySelector(".blocRemove");
+      if(btnRemove){
+        btnRemove.addEventListener("click", ()=>{
+          bloques = bloques.filter(x=>x.blocId !== b.blocId);
+          renderBloques();
+        });
+      }
+    });
+  }
+
+  $("btnAddBloque").addEventListener("click", ()=>{
+    bloques.push(nuevoBloque());
+    renderBloques();
+  });
+
+  $("btnGuardarReporte").addEventListener("click", async ()=>{
+    const fecha = $("repFecha").value;
+    if(!fecha){ showMsg($("msgReporte"), "Selecciona la fecha del reporte.", false); return; }
+    if(conceptos.length===0){ showMsg($("msgReporte"), "Primero agrega los capítulos y conceptos de la obra en Configuración.", false); return; }
+
+    for(let i=0;i<bloques.length;i++){
+      const b = bloques[i];
+      if(!b.conceptoId){ showMsg($("msgReporte"), "El concepto "+(i+1)+" no tiene un concepto seleccionado.", false); return; }
+      if(b.fotos.length===0){ showMsg($("msgReporte"), "El concepto "+(i+1)+" ("+nombreConcepto(b.conceptoId)+") necesita al menos una fotografía.", false); return; }
+    }
+
+    // validación final de no-retroceso (por si acaso)
+    const pisoRunning = {};
+    for(let i=0;i<bloques.length;i++){
+      const b = bloques[i];
+      const base = (typeof pisoRunning[b.conceptoId] !== "undefined") ? pisoRunning[b.conceptoId] : maxAvanceRegistrado(b.conceptoId);
+      if(b.avance < base){
+        showMsg($("msgReporte"), "El concepto "+(i+1)+" ("+nombreConcepto(b.conceptoId)+") no puede quedar en "+b.avance+"%, ya se había registrado "+base+"%.", false);
+        return;
+      }
+      pisoRunning[b.conceptoId] = b.avance;
+    }
+
+    const btn = $("btnGuardarReporte");
+    btn.disabled = true; btn.textContent = "Guardando…";
+
+    try{
+      const items = [];
+      for(const b of bloques){
+        const fotoIds = [];
+        for(const f of b.fotos){
+          const fotoId = uid("f");
+          const ok = await storageSet("foto:"+fotoId, f.dataUrl, true);
+          if(ok){ fotoIds.push(fotoId); fotosCache.set(fotoId, f.dataUrl); }
+        }
+        items.push({
+          itemId: uid("it"),
+          conceptoId: b.conceptoId,
+          avance: b.avance,
+          descripcion: b.descripcion.trim(),
+          fotoIds: fotoIds
+        });
+      }
+
+      const reporte = { id: uid("rep"), fecha: fecha, ts: Date.now(), items: items };
+      const ok = await storageSet("reporte:"+reporte.id, JSON.stringify(reporte), true);
+
+      if(ok){
+        reportes.unshift(reporte);
+        showMsg($("msgReporte"), "Reporte guardado con "+items.length+" concepto(s).", true);
+        resetBloques();
+        $("repFecha").value = todayISO();
+        renderHistorial();
+        renderResumen();
+      } else {
+        showMsg($("msgReporte"), "No se pudo guardar. Si esta es la vista previa sin publicar, el guardado no funciona hasta publicar el archivo. Si ya está publicado, revisa tu conexión e intenta de nuevo.", false);
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "Guardar reporte del día";
+    }
+  });
+
+  // ================================================================
+  //  PESTAÑA 2: HISTORIAL
+  // ================================================================
+  function renderHistorial(){
+    const cont = $("historialLista");
+    if(reportes.length === 0){
+      cont.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/></svg><p>Aún no hay reportes guardados. Ve a la pestaña Reporte para crear el primero.</p></div>';
+      return;
+    }
+
+    const ordenados = reportes.slice().sort((a,b)=> b.fecha===a.fecha ? b.ts-a.ts : (b.fecha < a.fecha ? -1 : 1));
+
+    cont.innerHTML = ordenados.map(rep=>{
+      const totalFotos = (rep.items||[]).reduce((s,it)=>s+(it.fotoIds?it.fotoIds.length:0),0);
+      const abierto = expandidos.has(rep.id);
+      return ''+
+      '<div class="rep-card '+(abierto?'open':'')+'" data-repid="'+rep.id+'">'+
+        '<div class="rep-card-head" data-toggle="'+rep.id+'">'+
+          '<div class="rep-card-fecha disp">'+fmtFecha(rep.fecha)+'</div>'+
+          '<div class="rep-card-meta mono">'+(rep.items||[]).length+' concepto(s) · '+totalFotos+' foto(s)</div>'+
+          (esMaster() ? '<button type="button" class="btn-icon" data-delrep="'+rep.id+'" title="Eliminar reporte" aria-label="Eliminar reporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
+          '<span class="rep-chevron">▾</span>'+
+        '</div>'+
+        '<div class="rep-card-body" style="display:'+(abierto?'block':'none')+';" data-body="'+rep.id+'">'+
+          (abierto ? '<div class="loading">Cargando fotos…</div>' : '')+
+        '</div>'+
+      '</div>';
+    }).join("");
+
+    cont.querySelectorAll("[data-toggle]").forEach(head=>{
+      head.addEventListener("click", async (e)=>{
+        if(e.target.closest("[data-delrep]")) return;
+        const repId = head.dataset.toggle;
+        const card = cont.querySelector('.rep-card[data-repid="'+repId+'"]');
+        const body = card.querySelector('[data-body="'+repId+'"]');
+        const yaAbierto = expandidos.has(repId);
+        if(yaAbierto){
+          expandidos.delete(repId);
+          card.classList.remove("open");
+          body.style.display = "none";
+          return;
+        }
+        expandidos.add(repId);
+        card.classList.add("open");
+        body.style.display = "block";
+        await renderReporteDetalle(repId, body);
+      });
+    });
+
+    cont.querySelectorAll("[data-delrep]").forEach(btn=>{
+      btn.addEventListener("click", async (e)=>{
+        e.stopPropagation();
+        const ok = await solicitarAcceso("admin");
+        if(!ok) return;
+        const repId = btn.dataset.delrep;
+        if(!esMaster()){ alert("Solo el administrador maestro puede eliminar reportes."); return; }
+        if(!confirm("¿Eliminar este reporte completo y todas sus fotografías? No se puede deshacer.")) return;
+        const rep = reportes.find(r=>r.id===repId);
+        if(rep){
+          const fotoIds = [];
+          (rep.items||[]).forEach(it=> (it.fotoIds||[]).forEach(fid=>fotoIds.push(fid)));
+          await Promise.all(fotoIds.map(fid=>storageDelete("foto:"+fid, true)));
+        }
+        await storageDelete("reporte:"+repId, true);
+        reportes = reportes.filter(r=>r.id!==repId);
+        expandidos.delete(repId);
+        renderHistorial();
+        renderResumen();
+      });
+    });
+  }
+
+  async function renderReporteDetalle(repId, bodyEl){
+    const rep = reportes.find(r=>r.id===repId);
+    if(!rep){ bodyEl.innerHTML = ""; return; }
+
+    const idsNecesarios = [];
+    (rep.items||[]).forEach(it=> (it.fotoIds||[]).forEach(fid=>{ if(!fotosCache.has(fid)) idsNecesarios.push(fid); }));
+    if(idsNecesarios.length){
+      await Promise.all(idsNecesarios.map(fid=>obtenerFoto(fid)));
+    }
+
+    bodyEl.innerHTML = (rep.items||[]).map(it=>{
+      const avance = it.avance;
+      let estadoClase = avance>=100 ? "terminado" : (avance>0 ? "proceso" : "pendiente");
+      const importe = importeConcepto(it.conceptoId);
+      const dinero = importe * (avance/100);
+      const fotosHtml = (it.fotoIds||[]).map(fid=>{
+        const url = fotosCache.get(fid);
+        return url ? '<img src="'+url+'" alt="Avance">' : '';
+      }).join("");
+      return ''+
+      '<div class="rep-item-detail">'+
+        '<div class="rep-item-top">'+
+          '<span class="nombre">'+escapeHtml(nombreConcepto(it.conceptoId))+'</span>'+
+          '<span class="badge '+estadoClase+'">'+avance+'%</span>'+
+          (esMaster() ? '<button type="button" class="btn-icon" data-delitem="'+rep.id+'|'+it.itemId+'" title="Eliminar este concepto del reporte" aria-label="Eliminar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
+        '</div>'+
+        (it.descripcion ? '<div class="desc">'+escapeHtml(it.descripcion)+'</div>' : '')+
+        '<div class="dinero-linea">'+fmtMoney(dinero)+' avanzado de '+fmtMoney(importe)+' contratados</div>'+
+        '<div class="thumbs-row">'+fotosHtml+'</div>'+
+      '</div>';
+    }).join("");
+
+    bodyEl.querySelectorAll("[data-delitem]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const ok = await solicitarAcceso("admin");
+        if(!ok) return;
+        const [repId2, itemId] = btn.dataset.delitem.split("|");
+        if(!esMaster()){ alert("Solo el administrador maestro puede eliminar."); return; }
+        if(!confirm("¿Eliminar este concepto del reporte?")) return;
+        const rep2 = reportes.find(r=>r.id===repId2);
+        if(!rep2) return;
+        const item = (rep2.items||[]).find(x=>x.itemId===itemId);
+        if(item){
+          await Promise.all((item.fotoIds||[]).map(fid=>storageDelete("foto:"+fid, true)));
+        }
+        rep2.items = (rep2.items||[]).filter(x=>x.itemId!==itemId);
+
+        if(rep2.items.length===0){
+          await storageDelete("reporte:"+rep2.id, true);
+          reportes = reportes.filter(r=>r.id!==rep2.id);
+          expandidos.delete(rep2.id);
+        } else {
+          await storageSet("reporte:"+rep2.id, JSON.stringify(rep2), true);
+        }
+        renderHistorial();
+        renderResumen();
+      });
+    });
+  }
+
+  // ---------------- Generar PDF (desde Historial) ----------------
+  $("btnGenerarReporte").addEventListener("click", async ()=>{
+    const conceptoSel = $("rConcepto").value;
+    const desde = $("rDesde").value;
+    const hasta = $("rHasta").value;
+    const btn = $("btnGenerarReporte");
+
+    let items = todosLosItems().filter(it=>{
+      if(conceptoSel !== "todos" && it.conceptoId !== conceptoSel) return false;
+      if(desde && it.fecha < desde) return false;
+      if(hasta && it.fecha > hasta) return false;
+      return true;
+    });
+
+    if(items.length === 0){
+      showMsg($("msgReportePdf"), "No hay registros que coincidan con ese filtro.", false);
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = "Preparando…";
+    const idsNecesarios = [];
+    items.forEach(it => (it.fotoIds||[]).forEach(fid=>{ if(!fotosCache.has(fid)) idsNecesarios.push(fid); }));
+    await Promise.all(idsNecesarios.map(fid=>obtenerFoto(fid)));
+    btn.disabled = false; btn.textContent = "Generar PDF";
+
+    let grupos = {};
+    items.forEach(it=>{
+      if(!grupos[it.conceptoId]) grupos[it.conceptoId] = [];
+      grupos[it.conceptoId].push(it);
+    });
+
+    const fechaGen = fmtFechaLarga(todayISO());
+    const logoHtml = config.logo ? '<img src="'+config.logo+'">' : '';
+    const totalContratadoFiltro = Object.keys(grupos).reduce((s,cid)=>s+importeConcepto(cid),0);
+    const totalAvanzadoFiltro = Object.keys(grupos).reduce((s,cid)=>s+dineroAvanzadoConcepto(cid),0);
+    const pctFiltro = totalContratadoFiltro>0 ? Math.round(totalAvanzadoFiltro/totalContratadoFiltro*100) : 0;
+    const conceptosIncluidos = conceptos.filter(c=>grupos[c.id]);
+    const conceptosTerminados = conceptosIncluidos.filter(c=>ultimoAvance(c.id)>=100).length;
+    const diasRestantes = config.fechaLimite ? diasEntre(todayISO(), config.fechaLimite) : null;
+
+    // ordenar los conceptos incluidos por capítulo y luego por código
+    const capitulosIncluidosIds = capitulos.filter(cap => conceptosIncluidos.some(c=>c.capituloId===cap.id)).map(cap=>cap.id);
+    const cidsOrdenados = Object.keys(grupos).sort((a,b)=>{
+      const ca = conceptos.find(c=>c.id===a), cb = conceptos.find(c=>c.id===b);
+      const ia = ca ? capitulosIncluidosIds.indexOf(ca.capituloId) : 999;
+      const ib = cb ? capitulosIncluidosIds.indexOf(cb.capituloId) : 999;
+      if(ia !== ib) return ia - ib;
+      return (ca && cb) ? String(ca.codigo).localeCompare(String(cb.codigo), undefined, {numeric:true}) : 0;
+    });
+    let capituloAnterior = null;
+    const capitulosIncluidosRows = capitulos.filter(cap=>capitulosIncluidosIds.includes(cap.id))
+      .map(cap=>({nombre: cap.codigo+' '+cap.nombre, avance: avanceCapitulo(cap.id)}));
+
+    let html = '<div class="rep-page">';
+    html += '<div class="rep-header"><div class="rep-logo">'+logoHtml+'</div><div>';
+    html += '<h1>Bitácora Fotográfica de Obra</h1>';
+    html += '<div class="rep-sub">'+escapeHtml(config.obra||"")+'</div>';
+    html += '<div class="rep-sub">'+escapeHtml(config.ubicacion||"")+'</div>';
+    html += '<div class="rep-meta">Generado el '+fechaGen+' · '+items.length+' registro(s)'+
+      (desde||hasta ? (' · periodo: '+(desde?fmtFecha(desde):'inicio')+' a '+(hasta?fmtFecha(hasta):'hoy')) : '')+
+      (conceptoSel!=="todos" ? (' · concepto: '+escapeHtml(nombreConcepto(conceptoSel))) : '')+
+      '</div></div></div>';
+
+    html += '<div class="rep-resumen-ejecutivo">'+
+      '<div class="rep-stat"><div class="rep-stat-num">'+pctFiltro+'%</div><div class="rep-stat-label">Avance en dinero</div><div class="rep-stat-sub">'+fmtMoney(totalAvanzadoFiltro)+' de '+fmtMoney(totalContratadoFiltro)+'</div></div>'+
+      '<div class="rep-stat"><div class="rep-stat-num">'+conceptosIncluidos.length+'</div><div class="rep-stat-label">Conceptos incluidos</div><div class="rep-stat-sub">'+conceptosTerminados+' terminado(s) al 100%</div></div>'+
+      '<div class="rep-stat"><div class="rep-stat-num">'+(diasRestantes===null ? '—' : (diasRestantes<0 ? Math.abs(diasRestantes) : diasRestantes))+'</div><div class="rep-stat-label">'+(diasRestantes!==null && diasRestantes<0 ? 'Días de plazo vencido' : 'Días restantes')+'</div><div class="rep-stat-sub">'+(config.fechaLimite ? 'entrega '+fmtFecha(config.fechaLimite) : 'sin fecha límite definida')+'</div></div>'+
+    '</div>';
+
+    html += '<div class="rep-chart-section"><div class="rep-chart-title">Avance por capítulo (incluidos en este reporte)</div>'+buildChartBarrasSvg(capitulosIncluidosRows)+'</div>';
+    html += '<div class="rep-chart-section"><div class="rep-chart-title">Programado vs. real — avance general de la obra</div>'+buildChartTiempoSvg()+'</div>';
+
+    cidsOrdenados.forEach(cid=>{
+      const lista = grupos[cid];
+      const concepto = conceptos.find(c=>c.id===cid);
+      if(concepto && concepto.capituloId !== capituloAnterior){
+        capituloAnterior = concepto.capituloId;
+        html += '<div class="rep-capitulo-divider">'+escapeHtml(nombreCapitulo(concepto.capituloId))+'</div>';
+      }
+      const ultimo = lista[lista.length-1];
+      const importe = importeConcepto(cid);
+      const dinero = importe * (ultimo.avance/100);
+      html += '<div class="rep-concepto-title"><span>'+escapeHtml(nombreConcepto(cid))+' — avance actual: '+ultimo.avance+'%</span><span>'+fmtMoney(dinero)+' de '+fmtMoney(importe)+'</span></div>';
+      lista.forEach(it=>{
+        const fotos = (it.fotoIds||[]).map(fid=>fotosCache.get(fid)).filter(Boolean);
+        const cols = fotos.length<=1 ? 1 : 2;
+        html += '<div class="rep-item-block">';
+        if(fotos.length){
+          html += '<div class="rep-fotos-grid-pro" style="grid-template-columns:repeat('+cols+',1fr);">';
+          fotos.forEach(url=>{
+            html += '<div class="rep-foto-card'+(cols===1?' solo':'')+'"><img src="'+url+'"><div class="rep-foto-badge">'+it.avance+'%</div></div>';
+          });
+          html += '</div>';
+        }
+        html += '<div class="rep-item-caption">';
+        html += '<div class="rep-item-fecha">'+fmtFecha(it.fecha)+' · '+it.avance+'% avance'+(!fotos.length?' · sin fotografía':'')+'</div>';
+        if(it.descripcion) html += '<p>'+escapeHtml(it.descripcion)+'</p>';
+        html += '</div></div>';
+      });
+    });
+
+    html += '<div class="rep-firmas"><div class="rep-firma">Elaboró</div><div class="rep-firma">Supervisó / VoBo</div></div>';
+    html += '<div class="rep-footer">Grupo Lohre · '+escapeHtml(config.obra||"")+' · Bitácora fotográfica de obra</div>';
+    html += '</div>';
+
+    $("reportContent").innerHTML = html;
+    showMsg($("msgReportePdf"), "Reporte generado, abriendo impresión…", true);
+    setTimeout(()=>{ window.print(); }, 300);
+  });
+
+  // ================================================================
+  //  PESTAÑA 3: RESUMEN
+  // ================================================================
+  function renderResumen(){
+    renderContador();
+    renderChartTiempo();
+    renderDinero();
+    renderChartBarras();
+    renderDesglose();
+  }
+
+  function renderContador(){
+    const hoy = todayISO();
+    const limite = config.fechaLimite;
+    if(!limite){
+      $("contadorNum").textContent = "—";
+      $("contadorLabel").textContent = "Define la fecha límite en Configuración";
+      $("contadorFechas").textContent = "";
+      $("estadoBadge").innerHTML = "";
+      return;
+    }
+    const restantes = diasEntre(hoy, limite);
+    const numEl = $("contadorNum");
+    if(restantes < 0){
+      numEl.textContent = Math.abs(restantes);
+      numEl.classList.add("alerta");
+      $("contadorLabel").textContent = "días de plazo vencido";
+    } else {
+      numEl.classList.remove("alerta");
+      numEl.textContent = restantes;
+      $("contadorLabel").textContent = restantes===1 ? "día restante" : "días restantes";
+    }
+    $("contadorFechas").textContent = "Inicio "+fmtFecha(config.fechaInicio)+"  →  entrega "+fmtFecha(limite);
+
+    const inicio = config.fechaInicio;
+    let progPct = 100;
+    if(inicio && limite && limite > inicio){
+      progPct = Math.max(0, Math.min(100, (diasEntre(inicio, hoy) / diasEntre(inicio, limite)) * 100));
+    }
+    const items = todosLosItems();
+    const realPct = promedioEnFecha(hoy, items);
+    const diff = realPct - progPct;
+
+    let clase = "tiempo", texto = "Vamos conforme al programa";
+    if(diff >= 3){ clase = "adelantado"; texto = "Vamos adelantados (+"+diff.toFixed(0)+" pts sobre el programa)"; }
+    else if(diff <= -3){ clase = "atrasado"; texto = "Vamos atrasados ("+diff.toFixed(0)+" pts respecto al programa)"; }
+    $("estadoBadge").innerHTML = '<span class="estado-badge '+clase+'">'+texto+'</span>';
+  }
+
+  function buildChartTiempoSvg(){
+    const inicio = config.fechaInicio, limite = config.fechaLimite, hoy = todayISO();
+    if(!inicio || !limite || limite <= inicio){
+      return '<div class="empty"><p>Define fecha de inicio y fecha límite en Configuración para ver esta gráfica.</p></div>';
+    }
+
+    const items = todosLosItems();
+    let fechasReal = Array.from(new Set(items.map(it=>it.fecha))).sort();
+    if(fechasReal.length===0 || fechasReal[fechasReal.length-1] < hoy) fechasReal.push(hoy);
+
+    const domainStart = inicio;
+    const domainEnd = (limite > hoy ? limite : hoy);
+    const totalDias = Math.max(1, diasEntre(domainStart, domainEnd));
+
+    const W = 640, H = 190, PAD_L = 30, PAD_R = 10, PAD_T = 10, PAD_B = 22;
+    const plotW = W - PAD_L - PAD_R, plotH = H - PAD_T - PAD_B;
+    const xFor = (iso) => PAD_L + (diasEntre(domainStart, iso) / totalDias) * plotW;
+    const yFor = (pct) => PAD_T + plotH - (pct/100)*plotH;
+
+    const progPts = [[domainStart,0],[limite,100]];
+    const progPath = progPts.map((p,i)=> (i===0?"M":"L") + xFor(p[0]).toFixed(1) + " " + yFor(p[1]).toFixed(1)).join(" ");
+
+    const realPath = fechasReal.map((f,i)=>{
+      const pct = promedioEnFecha(f, items);
+      return (i===0?"M":"L") + xFor(f).toFixed(1) + " " + yFor(pct).toFixed(1);
+    }).join(" ");
+
+    let gridLines = "";
+    [0,25,50,75,100].forEach(v=>{
+      const y = yFor(v).toFixed(1);
+      gridLines += '<line x1="'+PAD_L+'" y1="'+y+'" x2="'+(W-PAD_R)+'" y2="'+y+'" stroke="var(--concreto-linea)" stroke-width="1"/>';
+      gridLines += '<text x="'+(PAD_L-6)+'" y="'+(parseFloat(y)+3)+'" font-size="9" text-anchor="end" fill="var(--tinta-suave)" font-family="IBM Plex Mono,monospace">'+v+'</text>';
+    });
+
+    const hoyX = xFor(hoy).toFixed(1);
+    const hoyLine = '<line x1="'+hoyX+'" y1="'+PAD_T+'" x2="'+hoyX+'" y2="'+(PAD_T+plotH)+'" stroke="var(--naranja-obra)" stroke-width="1.3" stroke-dasharray="3,3"/>';
+
+    const svg = ''+
+    '<svg class="chart-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+
+      gridLines+
+      hoyLine+
+      '<path d="'+progPath+'" fill="none" stroke="var(--concreto-oscuro)" stroke-width="2" stroke-dasharray="5,4"/>'+
+      '<path d="'+realPath+'" fill="none" stroke="var(--verde-brand)" stroke-width="2.6"/>'+
+      '<text x="'+hoyX+'" y="'+(H-6)+'" font-size="9" text-anchor="middle" fill="var(--naranja-obra)" font-family="IBM Plex Mono,monospace">hoy</text>'+
+    '</svg>';
+
+    return svg + '<div class="chart-legend">'+
+      '<span><span class="legend-dot" style="background:var(--verde-brand);"></span>Avance real</span>'+
+      '<span><span class="legend-dot" style="background:var(--concreto-oscuro);"></span>Programado (lineal)</span>'+
+    '</div>';
+  }
+
+  function renderChartTiempo(){
+    $("chartTiempoWrap").innerHTML = buildChartTiempoSvg();
+  }
+
+  function renderDinero(){
+    const wrap = $("dineroResumen");
+    const total = totalContratado();
+    if(total<=0){
+      wrap.innerHTML = '<div class="empty"><p>Agrega tus conceptos con sus importes en Configuración para ver el avance en dinero.</p></div>';
+      return;
+    }
+    const avanzado = totalAvanzadoDinero();
+    const pct = Math.round((avanzado/total)*100);
+    wrap.innerHTML = ''+
+    '<div class="dinero-row">'+
+      '<div><div class="dinero-num">'+fmtMoney(avanzado)+'</div><div class="dinero-label">avanzado de '+fmtMoney(total)+' contratados</div></div>'+
+      '<div class="dinero-pct">'+pct+'%</div>'+
+    '</div>'+
+    '<div class="barra" style="margin-top:10px;"><div class="barra-fill" style="width:'+pct+'%;"></div></div>';
+  }
+
+  function buildChartBarrasSvg(rows){
+    if(!rows || rows.length===0){
+      return '<div class="empty"><p>No hay datos para mostrar todavía.</p></div>';
+    }
+    const rowH = 26, W = 640, PAD_L = 150, PAD_R = 40, PAD_T = 6;
+    const H = PAD_T*2 + rows.length*rowH;
+    const plotW = W - PAD_L - PAD_R;
+
+    let rowsHtml = "";
+    rows.forEach((r,i)=>{
+      const avance = r.avance;
+      const y = PAD_T + i*rowH;
+      const barW = (avance/100)*plotW;
+      const nombreCorto = r.nombre.length > 26 ? r.nombre.slice(0,24)+"…" : r.nombre;
+      const color = avance>=100 ? "var(--verde-brand)" : (avance>0 ? "var(--verde-acento)" : "var(--concreto-linea)");
+      rowsHtml += '<text x="0" y="'+(y+rowH/2+3)+'" font-size="10.5" fill="var(--tinta)" font-family="Inter,sans-serif">'+escapeHtml(nombreCorto)+'</text>';
+      rowsHtml += '<rect x="'+PAD_L+'" y="'+(y+5)+'" width="'+plotW+'" height="'+(rowH-10)+'" rx="4" fill="var(--concreto)"/>';
+      rowsHtml += '<rect x="'+PAD_L+'" y="'+(y+5)+'" width="'+Math.max(2,barW)+'" height="'+(rowH-10)+'" rx="4" fill="'+color+'"/>';
+      rowsHtml += '<text x="'+(W-PAD_R+6)+'" y="'+(y+rowH/2+3)+'" font-size="10.5" fill="var(--tinta-suave)" font-family="IBM Plex Mono,monospace">'+avance+'%</text>';
+    });
+
+    return '<svg class="chart-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+rowsHtml+'</svg>';
+  }
+
+  function renderChartBarras(){
+    const rows = capitulos.map(cap=>({nombre: cap.codigo+' '+cap.nombre, avance: avanceCapitulo(cap.id)}));
+    $("chartBarrasWrap").innerHTML = buildChartBarrasSvg(rows);
+  }
+
+  function renderDesglose(){
+    const lista = $("resumenLista");
+    if(capitulos.length===0){
+      lista.innerHTML = '<div class="empty"><p>Todavía no hay capítulos. Agrégalos en Configuración junto con los conceptos de la obra.</p></div>';
+      $("totalStamp").textContent = "0%";
+      $("totalConceptos").textContent = "0 conceptos";
+      $("totalRegistros").textContent = "0 fotografías en bitácora";
+      return;
+    }
+
+    const items = todosLosItems();
+    let totalFotos = 0;
+    let html = "";
+
+    capitulos.forEach(cap=>{
+      const conceptosCap = conceptosDeCapitulo(cap.id);
+      const avanceCap = avanceCapitulo(cap.id);
+      const importeCap = importeCapitulo(cap.id);
+      const dineroCap = dineroAvanzadoCapitulo(cap.id);
+      const fotosCap = conceptosCap.reduce((s,c)=> s + items.filter(it=>it.conceptoId===c.id).reduce((s2,it)=>s2+(it.fotoIds?it.fotoIds.length:0),0), 0);
+      totalFotos += fotosCap;
+
+      let estadoClase = "pendiente", estadoTxt = "Pendiente";
+      if(avanceCap >= 100){ estadoClase="terminado"; estadoTxt="Terminado"; }
+      else if(avanceCap > 0){ estadoClase="proceso"; estadoTxt="En proceso"; }
+
+      const abierto = capitulosExpandidos.has(cap.id);
+      const checkSvg = avanceCap>=100
+        ? '<svg class="check-icon done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" fill="var(--verde-suave)"/><path d="M8 12.5l2.5 2.5L16 9"/></svg>'
+        : '<svg class="check-icon pending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>';
+
+      html += '<div class="capitulo-row '+(abierto?'open':'')+'" data-togglecap="'+cap.id+'">';
+      html += checkSvg;
+      html += '<div class="concepto-info"><div class="nombre">'+escapeHtml(cap.codigo+' '+cap.nombre)+'</div>';
+      html += '<div class="meta">'+fmtMoney(dineroCap)+' de '+fmtMoney(importeCap)+' · '+conceptosCap.length+' concepto'+(conceptosCap.length===1?'':'s')+' · '+fotosCap+' foto'+(fotosCap===1?'':'s')+'</div>';
+      html += '<div class="barra"><div class="barra-fill" style="width:'+avanceCap+'%;"></div></div></div>';
+      html += '<span class="badge '+estadoClase+'">'+estadoTxt+' '+avanceCap+'%</span>';
+      html += '<span class="capitulo-chevron">▾</span>';
+      html += '</div>';
+
+      html += '<div class="concepto-sublist" style="display:'+(abierto?'block':'none')+';" data-subcap="'+cap.id+'">';
+      conceptosCap.forEach(c=>{
+        const itemsConcepto = items.filter(it=>it.conceptoId===c.id);
+        const avance = itemsConcepto.length ? itemsConcepto[itemsConcepto.length-1].avance : 0;
+        const fotos = itemsConcepto.reduce((s,it)=>s+(it.fotoIds?it.fotoIds.length:0),0);
+        const ultimaFecha = itemsConcepto.length ? itemsConcepto[itemsConcepto.length-1].fecha : null;
+        const dinero = (c.importe||0) * (avance/100);
+        let eClase = "pendiente", eTxt = "Pendiente";
+        if(avance >= 100){ eClase="terminado"; eTxt="Terminado"; }
+        else if(avance > 0){ eClase="proceso"; eTxt="En proceso"; }
+        const cSvg = avance>=100
+          ? '<svg class="check-icon done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" fill="var(--verde-suave)"/><path d="M8 12.5l2.5 2.5L16 9"/></svg>'
+          : '<svg class="check-icon pending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>';
+        html += '<div class="concepto-row nested">';
+        html += cSvg;
+        html += '<div class="concepto-info"><div class="nombre">'+escapeHtml(c.nombre)+'</div>';
+        html += '<div class="meta">'+fmtMoney(dinero)+' de '+fmtMoney(c.importe||0)+(fotos ? ' · '+fotos+' foto'+(fotos===1?'':'s') : ' · sin registros')+(ultimaFecha ? ' · última: '+fmtFecha(ultimaFecha) : '')+'</div>';
+        html += '<div class="barra"><div class="barra-fill" style="width:'+avance+'%;"></div></div></div>';
+        html += '<span class="badge '+eClase+'">'+eTxt+' '+avance+'%</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    });
+    lista.innerHTML = html;
+
+    lista.querySelectorAll("[data-togglecap]").forEach(row=>{
+      row.addEventListener("click", ()=>{
+        const capId = row.dataset.togglecap;
+        const sub = lista.querySelector('[data-subcap="'+capId+'"]');
+        if(capitulosExpandidos.has(capId)){
+          capitulosExpandidos.delete(capId);
+          row.classList.remove("open");
+          sub.style.display = "none";
+        } else {
+          capitulosExpandidos.add(capId);
+          row.classList.add("open");
+          sub.style.display = "block";
+        }
+      });
+    });
+
+    const totalC = totalContratado();
+    const overallPct = totalC>0 ? Math.round((totalAvanzadoDinero()/totalC)*100) : 0;
+    $("totalStamp").textContent = overallPct + "%";
+    $("totalConceptos").textContent = capitulos.length + " capítulo" + (capitulos.length===1?"":"s") + " · " + conceptos.length + " conceptos";
+    $("totalRegistros").textContent = totalFotos + " fotografía" + (totalFotos===1?"":"s") + " en bitácora";
+  }
+
+  // ================================================================
+  //  CONFIGURACIÓN
+  // ================================================================
+  $("fLogo").addEventListener("change", async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    try{
+      const dataUrl = await compressImage(file);
+      config.logo = dataUrl;
+      const ok = await storageSet("config", JSON.stringify(config), true);
+      if(ok){
+        aplicarConfigUI();
+        showMsg($("msgLogo"), "Logo actualizado.", true);
+      } else {
+        showMsg($("msgLogo"), "No se pudo guardar el logo. Intenta de nuevo.", false);
+      }
+    }catch(err){
+      showMsg($("msgLogo"), "No se pudo procesar la imagen del logo.", false);
+    }
+  });
+
+  $("btnGuardarObra").addEventListener("click", async ()=>{
+    config.obra = $("cObra").value.trim();
+    config.ubicacion = $("cUbicacion").value.trim();
+    config.fechaInicio = $("cFechaInicio").value;
+    config.fechaLimite = $("cFechaLimite").value;
+    const ok = await storageSet("config", JSON.stringify(config), true);
+    aplicarConfigUI();
+    showMsg($("msgObra"), ok ? "Datos de obra guardados." : "No se pudo guardar, intenta de nuevo.", ok);
+    renderResumen();
+  });
+
+  // ---------------- Configuración: acceso y usuarios ----------------
+  function fmtFechaCorta(iso){ return iso ? fmtFecha(iso) : ""; }
+
+  function renderConfigAcceso(){
+    $("hintAcceso").textContent = "Conectado como "+(currentUser?currentUser.nombre+" ("+currentUser.email+")":"—")+". La pestaña Reporte y esta Configuración solo las puede usar quien esté en la lista de usuarios con acceso. Solo el administrador maestro puede eliminar información.";
+    var _btnReset = $("btnReset"); if(_btnReset){ _btnReset.style.display = esMaster() ? "" : "none"; }
+
+    $("miCuentaBox").innerHTML = currentUser ? (
+      '<div class="mi-cuenta-box"><div class="quien"><strong>'+escapeHtml(currentUser.nombre)+'</strong>'+escapeHtml(currentUser.email)+' · '+(currentUser.rol==="admin"?"Administrador":"Captura")+'</div>'+
+      '<button type="button" class="btn btn-ghost btn-sm" id="btnCambiarUsuario">Cambiar de usuario</button></div>'
+    ) : "";
+    const btnCambiar = $("btnCambiarUsuario");
+    if(btnCambiar){
+      btnCambiar.addEventListener("click", async ()=>{
+        currentUser = null;
+        $("settingsOverlay").classList.remove("open");
+        $("appMain").style.display = "none";
+        await solicitarAcceso("captura", {cancelable:false});
+        renderReporteAccess();
+        $("appMain").style.display = "";
+      });
+    }
+
+    if(solicitudes.length){
+      $("solicitudesWrap").style.display = "block";
+      $("solicitudesLista").innerHTML = solicitudes.map(s=>
+        '<div class="solicitud-item" data-solemail="'+escapeHtml(s.email)+'">'+
+          '<div class="quien"><span class="correo">'+escapeHtml(s.nombre)+'</span><div class="rolnombre">'+escapeHtml(s.email)+' · '+fmtFechaCorta(s.fecha)+'</div></div>'+
+          '<div class="sol-btns">'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-aprobar="captura">Aprobar captura</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-aprobar="admin">Aprobar admin</button>'+
+            '<button type="button" class="btn-icon" data-rechazar title="Rechazar" aria-label="Rechazar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>'+
+          '</div>'+
+        '</div>'
+      ).join("");
+      $("solicitudesLista").querySelectorAll("[data-aprobar]").forEach(btn=>{
+        btn.addEventListener("click", async ()=>{
+          const item = btn.closest("[data-solemail]");
+          const email = item.dataset.solemail;
+          const sol = solicitudes.find(s=>s.email===email);
+          if(!sol) return;
+          usuarios.push({email: sol.email, nombre: sol.nombre, rol: btn.dataset.aprobar});
+          solicitudes = solicitudes.filter(s=>s.email!==email);
+          await storageSet("usuarios", JSON.stringify(usuarios), true);
+          await storageSet("solicitudes", JSON.stringify(solicitudes), true);
+          renderConfigAcceso();
+        });
+      });
+      $("solicitudesLista").querySelectorAll("[data-rechazar]").forEach(btn=>{
+        btn.addEventListener("click", async ()=>{
+          const item = btn.closest("[data-solemail]");
+          const email = item.dataset.solemail;
+          if(!confirm("¿Rechazar esta solicitud de acceso?")) return;
+          solicitudes = solicitudes.filter(s=>s.email!==email);
+          await storageSet("solicitudes", JSON.stringify(solicitudes), true);
+          renderConfigAcceso();
+        });
+      });
+    } else {
+      $("solicitudesWrap").style.display = "none";
+    }
+
+    const lista = $("usuariosLista");
+    if(usuarios.length===0){
+      lista.innerHTML = '<div class="empty"><p>Todavía no hay usuarios registrados.</p></div>';
+    } else {
+      lista.innerHTML = usuarios.map(u=>
+        '<div class="usuario-item" data-uemail="'+escapeHtml(u.email)+'">'+
+          '<div class="quien"><span class="correo">'+escapeHtml(u.nombre)+'</span><div class="rolnombre">'+escapeHtml(u.email)+'</div></div>'+
+          '<select class="rolSelect">'+
+            '<option value="captura" '+(u.rol==="captura"?"selected":"")+'>Captura</option>'+
+            '<option value="admin" '+(u.rol==="admin"?"selected":"")+'>Administrador</option>'+
+          '</select>'+
+          (esMaster() ? '<button type="button" class="btn-icon" data-deluser title="Quitar acceso" aria-label="Quitar acceso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
+        '</div>'
+      ).join("");
+      lista.querySelectorAll(".rolSelect").forEach(sel=>{
+        sel.addEventListener("change", async ()=>{
+          const email = sel.closest("[data-uemail]").dataset.uemail;
+          if((email||"").toLowerCase() === MASTER_EMAIL && !esMaster()){ alert("Solo el administrador maestro puede cambiar su propio rol."); renderConfigAcceso(); return; }
+          const u = usuarios.find(x=>x.email===email);
+          if(u){ u.rol = sel.value; if(currentUser && currentUser.email===email) currentUser.rol = sel.value; }
+          await storageSet("usuarios", JSON.stringify(usuarios), true);
+        });
+      });
+      lista.querySelectorAll("[data-deluser]").forEach(btn=>{
+        btn.addEventListener("click", async ()=>{
+          const email = btn.closest("[data-uemail]").dataset.uemail;
+          if(!esMaster()){ alert("Solo el administrador maestro puede quitar accesos."); return; }
+          if((email||"").toLowerCase() === MASTER_EMAIL){ alert("La cuenta maestra no se puede quitar."); return; }
+          if(!confirm("¿Quitarle el acceso a "+email+"?")) return;
+          usuarios = usuarios.filter(u=>u.email!==email);
+          await storageSet("usuarios", JSON.stringify(usuarios), true);
+          renderConfigAcceso();
+        });
+      });
+    }
+  }
+
+  $("btnAddUsuario").addEventListener("click", async ()=>{
+    const nombre = $("nuevoUsuarioNombre").value.trim();
+    const email = $("nuevoUsuarioEmail").value.trim().toLowerCase();
+    const rol = $("nuevoUsuarioRol").value;
+    if(!nombre){ showMsg($("msgUsuarios"), "Falta el nombre.", false); return; }
+    if(!esCorreoValido(email)){ showMsg($("msgUsuarios"), "Escribe un correo válido.", false); return; }
+    if(usuarios.some(u=>u.email===email)){ showMsg($("msgUsuarios"), "Ese correo ya tiene acceso.", false); return; }
+    usuarios.push({email:email, nombre:nombre, rol:rol});
+    const ok = await storageSet("usuarios", JSON.stringify(usuarios), true);
+    if(ok){
+      $("nuevoUsuarioNombre").value = ""; $("nuevoUsuarioEmail").value = "";
+      renderConfigAcceso();
+      showMsg($("msgUsuarios"), "Usuario agregado.", true);
+    } else {
+      showMsg($("msgUsuarios"), "No se pudo guardar, intenta de nuevo.", false);
+    }
+  });
+
+  // ---------------- Configuración: capítulos y conceptos ----------------
+  function siguienteCodigoCapitulo(){
+    let max = 0;
+    capitulos.forEach(c=>{
+      const n = parseInt(c.codigo, 10);
+      if(!isNaN(n) && n > max) max = n;
+    });
+    return String(max + 1);
+  }
+  function siguienteCodigoConcepto(capituloId){
+    const cap = capitulos.find(c=>c.id===capituloId);
+    const base = cap ? cap.codigo : "0";
+    let max = 0;
+    conceptos.filter(c=>c.capituloId===capituloId).forEach(c=>{
+      const partes = String(c.codigo||"").split(".");
+      const n = parseInt(partes[partes.length-1], 10);
+      if(!isNaN(n) && n > max) max = n;
+    });
+    return base + "." + (max + 1);
+  }
+
+  $("btnAddCapitulo").addEventListener("click", async ()=>{
+    const input = $("nuevoCapituloInput");
+    const nombre = input.value.trim();
+    if(!nombre){ showMsg($("msgCapitulos"), "Escribe el nombre del capítulo.", false); return; }
+    capitulos.push({id: uid("cap"), codigo: siguienteCodigoCapitulo(), nombre: nombre});
+    const ok = await storageSet("capitulos", JSON.stringify(capitulos), true);
+    if(ok){
+      input.value = "";
+      renderConceptoSelects();
+      renderConfigConceptos();
+      renderResumen();
+      showMsg($("msgCapitulos"), "Capítulo agregado.", true);
+    } else {
+      capitulos.pop();
+      showMsg($("msgCapitulos"), "No se pudo guardar, intenta de nuevo.", false);
+    }
+  });
+
+  function renderConfigConceptos(){
+    if(conceptos.length===0 && capitulos.length===0){
+      $("hintConceptos").textContent = "Esta obra empieza sin catálogo precargado. Agrega arriba los capítulos y aquí abajo los conceptos contratados de Toluca con su importe — con eso el programa calculará avances físicos y en dinero.";
+    } else {
+      $("hintConceptos").textContent = conceptos.length+" concepto"+(conceptos.length===1?"":"s")+" en "+capitulos.length+" capítulo"+(capitulos.length===1?"":"s")+". Total contratado: $"+totalContratado().toLocaleString("es-MX")+".";
+    }
+    $("nuevoConceptoCapitulo").innerHTML = capitulos.length
+      ? capitulos.map(cap=>'<option value="'+cap.id+'">'+escapeHtml(cap.codigo+' '+cap.nombre)+'</option>').join("")
+      : '<option value="">Primero agrega un capítulo</option>';
+    const cont = $("conceptosLista");
+    if(conceptos.length===0 && capitulos.length===0){
+      cont.innerHTML = '<div class="empty"><p>No hay capítulos ni conceptos todavía. Agrega el primer capítulo arriba.</p></div>';
+      return;
+    }
+
+    function itemHtml(c){
+      if(c.id === editandoConceptoId){
+        return '<div class="concepto-item" data-cid="'+c.id+'">'+
+          '<div class="concepto-edit-row">'+
+            '<input type="text" class="editNombre" value="'+escapeHtml(c.nombre)+'">'+
+            '<input type="number" class="editImporte imp" value="'+(c.importe||0)+'" min="0" step="0.01">'+
+          '</div>'+
+          '<button type="button" class="btn-icon edit" data-savec="'+c.id+'" title="Guardar" aria-label="Guardar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></button>'+
+          '<button type="button" class="btn-icon" data-cancelc="'+c.id+'" title="Cancelar" aria-label="Cancelar">✕</button>'+
+        '</div>';
+      }
+      return '<div class="concepto-item" data-cid="'+c.id+'">'+
+        '<div class="concepto-item-main"><span class="nombre">'+escapeHtml(c.nombre)+'</span><span class="importe mono">'+fmtMoney(c.importe||0)+'</span></div>'+
+        '<button type="button" class="btn-icon edit" data-editc="'+c.id+'" title="Editar concepto" aria-label="Editar concepto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>'+
+        (esMaster() ? '<button type="button" class="btn-icon" data-delc="'+c.id+'" title="Eliminar concepto" aria-label="Eliminar concepto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
+      '</div>';
+    }
+
+    let html = "";
+    capitulos.forEach(cap=>{
+      const items = conceptosDeCapitulo(cap.id);
+      html += '<div class="config-capitulo-divider">'+escapeHtml(cap.codigo+' '+cap.nombre)+
+        '<span class="cap-money mono">'+fmtMoney(importeCapitulo(cap.id))+'</span>'+
+        (esMaster() ? '<button type="button" class="btn-icon" data-delcap="'+cap.id+'" title="Eliminar capítulo" aria-label="Eliminar capítulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
+        '</div>';
+      if(items.length===0){
+        html += '<div class="concepto-item"><div class="concepto-item-main"><span class="nombre" style="font-weight:400;color:var(--concreto-oscuro);font-size:12.5px;">Sin conceptos todavía — agrégalos abajo eligiendo este capítulo.</span></div></div>';
+      }
+      items.forEach(c=>{ html += itemHtml(c); });
+    });
+    const huerfanos = conceptos.filter(c=>!capitulos.some(cap=>cap.id===c.capituloId));
+    if(huerfanos.length){
+      html += '<div class="config-capitulo-divider">Sin capítulo asignado</div>';
+      huerfanos.forEach(c=>{ html += itemHtml(c); });
+    }
+    cont.innerHTML = html;
+
+    cont.querySelectorAll("[data-delcap]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const capId = btn.dataset.delcap;
+        const tiene = conceptosDeCapitulo(capId).length;
+        if(tiene > 0){
+          showMsg($("msgCapitulos"), "Este capítulo tiene "+tiene+" concepto(s). Elimina o mueve sus conceptos primero.", false);
+          return;
+        }
+        if(!esMaster()){ alert("Solo el administrador maestro puede eliminar capítulos."); return; }
+        if(!confirm("¿Eliminar este capítulo?")) return;
+        capitulos = capitulos.filter(c=>c.id!==capId);
+        await storageSet("capitulos", JSON.stringify(capitulos), true);
+        renderConceptoSelects();
+        renderConfigConceptos();
+        renderResumen();
+      });
+    });
+
+    cont.querySelectorAll("[data-editc]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{ editandoConceptoId = btn.dataset.editc; renderConfigConceptos(); });
+    });
+    cont.querySelectorAll("[data-cancelc]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{ editandoConceptoId = null; renderConfigConceptos(); });
+    });
+    cont.querySelectorAll("[data-savec]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const id = btn.dataset.savec;
+        const row = cont.querySelector('.concepto-item[data-cid="'+id+'"]');
+        const nombre = row.querySelector(".editNombre").value.trim();
+        const importe = parseFloat(row.querySelector(".editImporte").value) || 0;
+        if(!nombre) return;
+        const c = conceptos.find(x=>x.id===id);
+        if(c){ c.nombre = nombre; c.importe = importe; }
+        await storageSet("conceptos", JSON.stringify(conceptos), true);
+        editandoConceptoId = null;
+        renderConceptoSelects();
+        renderConfigConceptos();
+        resetBloques();
+        renderResumen();
+        renderHistorial();
+      });
+    });
+    cont.querySelectorAll("[data-delc]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const id = btn.dataset.delc;
+        const tieneRegistros = todosLosItems().some(it=>it.conceptoId===id);
+        const msg = tieneRegistros
+          ? "Este concepto tiene fotografías asociadas. Si lo eliminas, esos registros seguirán existiendo pero se mostrarán como 'Concepto eliminado'. ¿Continuar?"
+          : "¿Eliminar este concepto del catálogo?";
+        if(!esMaster()){ alert("Solo el administrador maestro puede eliminar conceptos."); return; }
+        if(!confirm(msg)) return;
+        conceptos = conceptos.filter(c=>c.id!==id);
+        await storageSet("conceptos", JSON.stringify(conceptos), true);
+        renderConceptoSelects();
+        renderConfigConceptos();
+        resetBloques();
+        renderResumen();
+        renderHistorial();
+      });
+    });
+  }
+
+  $("btnAddConcepto").addEventListener("click", async ()=>{
+    const input = $("nuevoConceptoInput");
+    const impInput = $("nuevoConceptoImporte");
+    const capSel = $("nuevoConceptoCapitulo");
+    const nombre = input.value.trim();
+    const importe = parseFloat(impInput.value) || 0;
+    if(capitulos.length===0 || !capSel.value){ showMsg($("msgConceptos"), "Primero agrega al menos un capítulo.", false); return; }
+    if(!nombre){ showMsg($("msgConceptos"), "Escribe el nombre del concepto.", false); return; }
+    conceptos.push({id: uid("c"), codigo: siguienteCodigoConcepto(capSel.value), nombre: nombre, importe: importe, capituloId: capSel.value});
+    const ok = await storageSet("conceptos", JSON.stringify(conceptos), true);
+    if(ok){
+      input.value = ""; impInput.value = "";
+      renderConceptoSelects();
+      renderConfigConceptos();
+      resetBloques();
+      renderResumen();
+      showMsg($("msgConceptos"), "Concepto agregado.", true);
+    } else {
+      conceptos.pop();
+      showMsg($("msgConceptos"), "No se pudo guardar, intenta de nuevo.", false);
+    }
+  });
+
+  $("btnReset").addEventListener("click", async ()=>{
+    if(!esMaster()){ alert("Solo el administrador maestro puede borrar los reportes."); return; }
+    if(!confirm("Esto borrará TODOS los reportes y fotografías para todos los que usan este control. ¿Seguro que quieres continuar?")) return;
+    if(!confirm("Confirma una vez más: se eliminarán " + reportes.length + " reporte(s) de forma permanente.")) return;
+    const btn = $("btnReset");
+    btn.disabled = true; btn.textContent = "Borrando…";
+    const fotoIds = [];
+    reportes.forEach(rep => (rep.items||[]).forEach(it => (it.fotoIds||[]).forEach(fid=>fotoIds.push(fid))));
+    await Promise.all(fotoIds.map(fid=>storageDelete("foto:"+fid, true)));
+    await Promise.all(reportes.map(r => storageDelete("reporte:"+r.id, true)));
+    reportes = [];
+    fotosCache.clear();
+    expandidos.clear();
+    btn.disabled = false; btn.textContent = "Borrar todos los reportes";
+    renderHistorial();
+    renderResumen();
+    showMsg($("msgReset"), "Bitácora reiniciada.", true);
+  });
+
+  cargarTodo();
+})();
+</script>
+</body>
+</html>
