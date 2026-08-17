@@ -93,6 +93,8 @@ nav.tabs button:hover{background:var(--verde-suave);}
 main{max-width:760px;margin:0 auto;padding:16px 14px 0;}
 .view{display:none;animation:fade .2s ease;}
 .view.active{display:block;}
+.aud-item{padding:9px 0;border-bottom:1px solid var(--concreto-linea);}
+.aud-item:last-child{border-bottom:none;}
 @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
 
 .card{
@@ -386,6 +388,7 @@ svg.chart-svg{width:100%;height:auto;display:block;}
   <button class="tab-btn active" data-view="reporte">Reporte</button>
   <button class="tab-btn" data-view="historial">Historial</button>
   <button class="tab-btn" data-view="resumen">Resumen</button>
+  <button class="tab-btn" data-view="auditoria">Auditoría</button>
 </nav>
 
 <main>
@@ -438,6 +441,33 @@ svg.chart-svg{width:100%;height:auto;display:block;}
     </div>
 
     <div id="historialLista"><div class="loading">Cargando historial…</div></div>
+  </div>
+
+  <!-- ===================== AUDITORÍA ===================== -->
+  <div class="view" id="view-auditoria">
+    <div class="card no-print" id="audGate" style="display:none;">
+      <h2>Auditoría de obra<span class="card-sub">Sección exclusiva para administradores y auditores</span></h2>
+      <div class="hint-box">Esta sección solo puede usarla el administrador o quien tenga rol de Auditor. Identifícate con tu correo para entrar.</div>
+      <button class="btn btn-primary" id="btnAudIdent">Identificarme</button>
+    </div>
+    <div id="audWrap" style="display:none;">
+      <div class="card no-print">
+        <h2>Nueva auditoría semanal<span class="card-sub">Registra por área el avance observado, la calidad, observaciones y fotografías</span></h2>
+        <div class="report-select-row">
+          <div>
+            <label>Fecha de la auditoría</label>
+            <input type="date" id="audFecha">
+          </div>
+        </div>
+        <div id="audItems"></div>
+        <button class="btn btn-primary" id="btnGuardarAuditoria">Guardar auditoría</button>
+        <div class="msg" id="msgAuditoria"></div>
+      </div>
+      <div class="card">
+        <h2>Auditorías anteriores<span class="card-sub">Historial de auditorías semanales de la obra</span></h2>
+        <div id="audLista"><div class="loading">Cargando…</div></div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================== RESUMEN ===================== -->
@@ -556,6 +586,7 @@ svg.chart-svg{width:100%;height:auto;display:block;}
         <input type="text" id="nuevoUsuarioEmail" inputmode="email" placeholder="correo@ejemplo.com" style="flex:1.4;min-width:150px;">
         <select id="nuevoUsuarioRol" style="flex:0.8;min-width:110px;">
           <option value="captura">Captura</option>
+          <option value="auditor">Auditor</option>
           <option value="admin">Administrador</option>
         </select>
         <button class="btn btn-ghost btn-sm" id="btnAddUsuario">Agregar</button>
@@ -870,6 +901,11 @@ svg.chart-svg{width:100%;height:auto;display:block;}
     reportes = vals.filter(Boolean).map(v => { try{ return JSON.parse(v); }catch(e){ return null; } }).filter(Boolean);
     reportes.sort((a,b) => (b.ts||0) - (a.ts||0));
 
+    const akeys = await storageListPrefix("auditoria:", true);
+    const avals = await Promise.all(akeys.map(k => storageGet(k, true)));
+    auditorias = avals.filter(Boolean).map(v => { try{ return JSON.parse(v); }catch(e){ return null; } }).filter(Boolean);
+    auditorias.sort((a,b) => (b.ts||0) - (a.ts||0));
+
     aplicarConfigUI();
     renderConceptoSelects();
     resetBloques();
@@ -895,6 +931,169 @@ svg.chart-svg{width:100%;height:auto;display:block;}
     }
   }
 
+  // ================================================================
+  //  AUDITORÍA (solo admin y auditor)
+  // ================================================================
+  let auditorias = [];
+  let audBloques = []; // {capituloId, avance, calidad, observaciones, fotos:[{tempId,dataUrl}]}
+  const CALIDADES = ["Excelente","Buena","Regular","Deficiente"];
+
+  function audNuevoBloques(){
+    audBloques = capitulos.map(cap => ({capituloId: cap.id, avance:"", calidad:"", observaciones:"", fotos:[]}));
+  }
+
+  function renderAudItems(){
+    const cont = $("audItems");
+    if(capitulos.length===0){ cont.innerHTML = '<div class="hint-box">Primero captura los capítulos (áreas) de la obra en Configuración.</div>'; return; }
+    cont.innerHTML = audBloques.map((b,i)=>{
+      const cap = capitulos.find(c=>c.id===b.capituloId);
+      return '<div class="bloque" data-abloc="'+i+'">'+
+        '<div class="bloque-head"><span class="bloque-num">'+escapeHtml(cap?cap.codigo+' '+cap.nombre:'Área')+'</span></div>'+
+        '<div class="report-select-row">'+
+          '<div><label>Avance observado (%)</label><input type="number" min="0" max="100" class="audAvance" value="'+escapeHtml(String(b.avance))+'" placeholder="0 a 100"></div>'+
+          '<div><label>Calidad</label><select class="audCalidad"><option value="">— Elegir —</option>'+CALIDADES.map(x=>'<option value="'+x+'" '+(b.calidad===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+        '</div>'+
+        '<label>Observaciones</label>'+
+        '<textarea class="audObs" rows="2" placeholder="Observaciones del área (opcional)">'+escapeHtml(b.observaciones)+'</textarea>'+
+        '<div class="fotos-grid">'+
+          b.fotos.map(f=>'<div class="fotoThumb"><img src="'+f.dataUrl+'"><button type="button" class="rm" data-tmp="'+f.tempId+'" aria-label="Quitar foto">✕</button></div>').join('')+
+          '<label class="fotoAddTile">+ Agregar<br>foto<input type="file" class="audFotoInput" accept="image/*" multiple></label>'+
+        '</div>'+
+      '</div>';
+    }).join("");
+
+    cont.querySelectorAll("[data-abloc]").forEach(wrap=>{
+      const b = audBloques[parseInt(wrap.dataset.abloc,10)];
+      wrap.querySelector(".audAvance").addEventListener("input", e=>{ b.avance = e.target.value; });
+      wrap.querySelector(".audCalidad").addEventListener("change", e=>{ b.calidad = e.target.value; });
+      wrap.querySelector(".audObs").addEventListener("input", e=>{ b.observaciones = e.target.value; });
+      wrap.querySelector(".audFotoInput").addEventListener("change", async (e)=>{
+        const files = Array.from(e.target.files || []);
+        for(const file of files){
+          try{
+            const dataUrl = await compressImage(file);
+            b.fotos.push({tempId: uid("tmp"), dataUrl: dataUrl});
+          }catch(err){ /* archivo omitido */ }
+        }
+        renderAudItems();
+      });
+      wrap.querySelectorAll(".fotoThumb .rm").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          b.fotos = b.fotos.filter(f=>f.tempId !== btn.dataset.tmp);
+          renderAudItems();
+        });
+      });
+    });
+  }
+
+  async function renderAuditoriaAccess(){
+    const ok = await solicitarAcceso("auditor");
+    if(!ok || !currentUser || !roleSatisfies(currentUser.rol, "auditor")){
+      $("audGate").style.display = "";
+      $("audWrap").style.display = "none";
+      return;
+    }
+    $("audGate").style.display = "none";
+    $("audWrap").style.display = "";
+    if(!$("audFecha").value) $("audFecha").value = todayISO();
+    if(audBloques.length !== capitulos.length) audNuevoBloques();
+    renderAudItems();
+    renderAudLista();
+  }
+
+  $("btnAudIdent").addEventListener("click", ()=>{ renderAuditoriaAccess(); });
+
+  $("btnGuardarAuditoria").addEventListener("click", async ()=>{
+    const ok = await solicitarAcceso("auditor");
+    if(!ok) return;
+    const fecha = $("audFecha").value;
+    if(!fecha){ showMsg($("msgAuditoria"), "Selecciona la fecha de la auditoría.", false); return; }
+    const conDatos = audBloques.filter(b => String(b.avance).trim()!=="" || b.calidad || (b.observaciones||"").trim()!=="" || b.fotos.length>0);
+    if(conDatos.length===0){ showMsg($("msgAuditoria"), "Captura al menos un área con avance, calidad, observaciones o fotografías.", false); return; }
+    const btn = $("btnGuardarAuditoria");
+    btn.disabled = true; btn.textContent = "Guardando…";
+    try{
+      const audId = uid("aud");
+      const items = [];
+      for(const b of conDatos){
+        const fotoIds = [];
+        for(const f of b.fotos){
+          const fid = uid("af");
+          const okF = await storageSet("afoto:"+fid, f.dataUrl, true);
+          if(okF) fotoIds.push(fid);
+        }
+        items.push({capituloId: b.capituloId, avance: Math.max(0, Math.min(100, parseFloat(b.avance)||0)), calidad: b.calidad||"", observaciones: (b.observaciones||"").trim(), fotoIds: fotoIds});
+      }
+      const aud = {id: audId, fecha: fecha, ts: Date.now(), auditorEmail: currentUser?currentUser.email:"", auditorNombre: currentUser?currentUser.nombre:"", items: items};
+      const okA = await storageSet("auditoria:"+audId, JSON.stringify(aud), true);
+      if(!okA) throw new Error("no guardó");
+      auditorias.unshift(aud);
+      audNuevoBloques();
+      renderAudItems();
+      renderAudLista();
+      showMsg($("msgAuditoria"), "Auditoría guardada correctamente.", true);
+    }catch(e){
+      showMsg($("msgAuditoria"), "No se pudo guardar la auditoría. Revisa tu conexión e intenta de nuevo.", false);
+    }
+    btn.disabled = false; btn.textContent = "Guardar auditoría";
+  });
+
+  function renderAudLista(){
+    const cont = $("audLista");
+    if(auditorias.length===0){ cont.innerHTML = '<div class="hint-box">Aún no hay auditorías registradas. La primera aparecerá aquí.</div>'; return; }
+    cont.innerHTML = auditorias.map(a=>{
+      const filas = (a.items||[]).map(it=>{
+        const cap = capitulos.find(c=>c.id===it.capituloId);
+        return '<div class="aud-item">'+
+          '<strong>'+escapeHtml(cap?cap.codigo+' '+cap.nombre:'Área eliminada')+'</strong> — Avance observado: '+(it.avance||0)+'%'+(it.calidad?' · Calidad: '+escapeHtml(it.calidad):'')+
+          (it.observaciones ? '<div class="desc">'+escapeHtml(it.observaciones)+'</div>' : '')+
+          ((it.fotoIds&&it.fotoIds.length) ? '<div class="mono" style="font-size:11px;color:var(--concreto-oscuro);">'+it.fotoIds.length+' fotografía(s)</div>' : '')+
+        '</div>';
+      }).join("");
+      return '<div class="rep-card">'+
+        '<div class="rep-card-head">'+
+          '<div class="rep-card-fecha disp">'+fmtFecha(a.fecha)+'</div>'+
+          '<div class="rep-card-meta mono">Auditor: '+escapeHtml(a.auditorNombre||a.auditorEmail||"")+' · '+(a.items||[]).length+' área(s)</div>'+
+          (esMaster() ? '<button type="button" class="btn-icon" data-delaud="'+a.id+'" title="Eliminar auditoría" aria-label="Eliminar auditoría"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
+        '</div>'+
+        '<div class="rep-card-body" style="display:block;">'+
+          filas+
+          '<button type="button" class="btn btn-primary btnAudFotos" data-aud="'+a.id+'" style="margin-top:10px;">Ver fotografías</button>'+
+          '<div class="fotos-grid" data-audfotos="'+a.id+'"></div>'+
+        '</div>'+
+      '</div>';
+    }).join("");
+
+    cont.querySelectorAll(".btnAudFotos").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const a = auditorias.find(x=>x.id===btn.dataset.aud);
+        if(!a) return;
+        const grid = cont.querySelector('[data-audfotos="'+a.id+'"]');
+        btn.disabled = true; btn.textContent = "Cargando…";
+        const ids = [];
+        (a.items||[]).forEach(it=> (it.fotoIds||[]).forEach(f=>ids.push(f)) );
+        const vals = await Promise.all(ids.map(f=>storageGet("afoto:"+f, true)));
+        grid.innerHTML = vals.filter(Boolean).map(v=>'<div class="fotoThumb"><img src="'+v+'"></div>').join("") || '<div class="hint-box">Esta auditoría no tiene fotografías.</div>';
+        btn.style.display = "none";
+      });
+    });
+
+    cont.querySelectorAll("[data-delaud]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        if(!esMaster()){ alert("Solo el administrador maestro puede eliminar auditorías."); return; }
+        if(!confirm("¿Eliminar esta auditoría y todas sus fotografías? No se puede deshacer.")) return;
+        const a = auditorias.find(x=>x.id===btn.dataset.delaud);
+        if(!a) return;
+        const ids = [];
+        (a.items||[]).forEach(it=> (it.fotoIds||[]).forEach(f=>ids.push(f)) );
+        await Promise.all(ids.map(f=>storageDelete("afoto:"+f, true)));
+        await storageDelete("auditoria:"+a.id, true);
+        auditorias = auditorias.filter(x=>x.id!==a.id);
+        renderAudLista();
+      });
+    });
+  }
+
   // ---------------- Tabs ----------------
   document.querySelectorAll(".tab-btn").forEach(btn=>{
     btn.addEventListener("click", ()=>{
@@ -905,6 +1104,7 @@ svg.chart-svg{width:100%;height:auto;display:block;}
       if(btn.dataset.view==="reporte") renderReporteAccess();
       if(btn.dataset.view==="historial") renderHistorial();
       if(btn.dataset.view==="resumen") renderResumen();
+      if(btn.dataset.view==="auditoria") renderAuditoriaAccess();
     });
   });
 
@@ -916,7 +1116,8 @@ svg.chart-svg{width:100%;height:auto;display:block;}
   let accessCancelable = true;
 
   function roleSatisfies(rol, requerido){
-    if(requerido === "captura") return rol === "admin" || rol === "captura";
+    if(requerido === "captura") return rol === "admin" || rol === "captura" || rol === "auditor";
+    if(requerido === "auditor") return rol === "admin" || rol === "auditor";
     return rol === "admin";
   }
   function esCorreoValido(v){
@@ -1009,7 +1210,7 @@ svg.chart-svg{width:100%;height:auto;display:block;}
       panel.innerHTML =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>'+
         '<h3>No tienes permiso de administrador</h3>'+
-        '<p>Tu correo (<strong>'+escapeHtml(currentUser?currentUser.email:"")+'</strong>) tiene rol de captura. Pide a un administrador que te dé permiso de administrador si lo necesitas.</p>'+
+        '<p>Tu correo (<strong>'+escapeHtml(currentUser?currentUser.email:"")+'</strong>) tiene rol de captura. Pide a un administrador que te dé el permiso necesario (administrador o auditor) si lo requieres.</p>'+
         '<div class="pin-actions">'+
           '<button type="button" class="btn btn-primary" style="margin-top:0;" id="accessCancelar">Entendido</button>'+
         '</div>';
@@ -1943,7 +2144,7 @@ svg.chart-svg{width:100%;height:auto;display:block;}
     var _btnReset = $("btnReset"); if(_btnReset){ _btnReset.style.display = esMaster() ? "" : "none"; }
 
     $("miCuentaBox").innerHTML = currentUser ? (
-      '<div class="mi-cuenta-box"><div class="quien"><strong>'+escapeHtml(currentUser.nombre)+'</strong>'+escapeHtml(currentUser.email)+' · '+(currentUser.rol==="admin"?"Administrador":"Captura")+'</div>'+
+      '<div class="mi-cuenta-box"><div class="quien"><strong>'+escapeHtml(currentUser.nombre)+'</strong>'+escapeHtml(currentUser.email)+' · '+(currentUser.rol==="admin"?"Administrador":(currentUser.rol==="auditor"?"Auditor":"Captura"))+'</div>'+
       '<button type="button" class="btn btn-ghost btn-sm" id="btnCambiarUsuario">Cambiar de usuario</button></div>'
     ) : "";
     const btnCambiar = $("btnCambiarUsuario");
@@ -2006,6 +2207,7 @@ svg.chart-svg{width:100%;height:auto;display:block;}
           '<div class="quien"><span class="correo">'+escapeHtml(u.nombre)+'</span><div class="rolnombre">'+escapeHtml(u.email)+'</div></div>'+
           '<select class="rolSelect">'+
             '<option value="captura" '+(u.rol==="captura"?"selected":"")+'>Captura</option>'+
+            '<option value="auditor" '+(u.rol==="auditor"?"selected":"")+'>Auditor</option>'+
             '<option value="admin" '+(u.rol==="admin"?"selected":"")+'>Administrador</option>'+
           '</select>'+
           (esMaster() ? '<button type="button" class="btn-icon" data-deluser title="Quitar acceso" aria-label="Quitar acceso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' : '')+
